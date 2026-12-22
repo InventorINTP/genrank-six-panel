@@ -34,6 +34,10 @@
 | --- | --- |
 | ![첫 화면](docs/screenshots/01-landing.png) | ![비교 플레이북](docs/screenshots/02-verdict-desktop.png) |
 
+![AI 표면별 사각지대와 카테고리 역전 우선순위](docs/screenshots/03-shelf-gap-desktop.png)
+
+> 위 스크린샷은 라이브 배포(`mode:"live"`, 측정 주 2026-12-20 · 방법론 v7.2)에서 2026-12-22에 찍었습니다.
+
 ### 개별 주소
 
 | 주소 | 내용 | 서버 렌더에 포함되는 것 |
