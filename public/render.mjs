@@ -377,7 +377,7 @@ export function renderBattlePlaybook(battle, opts = {}) {
   /* ---------- 06 판정 근거 ---------- */
   const coOnly = pb.coMentionGap.rivalOnly;
   const coOnlyHtml = coOnly.length
-    ? `<p class="subline"><strong>${esc(rivalName)}과 자주 함께 불린 브랜드 중 ${esc(focusName)} 상위 3개에는 없는 곳</strong>: ${coOnly
+    ? `<p class="subline"><strong>${esc(rivalName)}${josa(rivalName, '과', '와')} 자주 함께 불린 브랜드 중 ${esc(focusName)} 상위 3개에는 없는 곳</strong>: ${coOnly
         .map((x) => `${esc(x.name)}${x.answers != null ? ` (${fmtInt(x.answers)}개 답변)` : ''}`)
         .join(', ')} <span class="muted">— overview의 상위 3개 동반 언급 목록 비교</span></p>`
     : '';

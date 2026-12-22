@@ -265,6 +265,8 @@ test('playbook: 완전 사각지대·역전 우선순위·출처 격차·질문 
   assert.deepEqual(pbB.citationGap.rivalOnly.map((s) => s.domain), ['oliveyoung.co.kr']);
   assert.equal(pbB.citationGap.rivalOnly[0].answers, 21);
   assert.deepEqual(pbB.citationGap.focusOnly.map((s) => s.domain), []);
+  // 동반 언급: 경쟁사(Aestura) 상위 3개 중 토리든 상위 3개에 없고, 기준 브랜드 자신도 아닌 것 → Dr.G
+  assert.deepEqual(pbB.coMentionGap.rivalOnly.map((x) => x.name), ['Dr.G']);
   // 가중치 합이 1이 되도록 비중 계산 (데모: 6곳 합 1.0)
   const shareSum = pbA.surfaces.reduce((acc, s) => acc + s.weightShare, 0);
   assert.ok(Math.abs(shareSum - 1) < 0.01);
