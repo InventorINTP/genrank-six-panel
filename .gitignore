@@ -1,0 +1,13 @@
+# 비밀값·로컬 설정
+.env
+.env.*
+!.env.example
+
+# 로그·캐시·OS
+*.log
+.cache/
+.DS_Store
+Thumbs.db
+
+# 의존성을 설치하게 되더라도 저장소에는 올리지 않음
+node_modules/
