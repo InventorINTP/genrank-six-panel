@@ -202,7 +202,7 @@ test('playbook: 두 브랜드 비교에서 사각지대·역전 우선순위를 
     regions: [],
   };
   const bOverview = {
-    entity: { id: 'id-b', slug: 'b', name: 'Brand B' },
+    entity: { id: 'id-b', slug: 'b', name: 'Brand B', website: 'b.example' }, // 스킴 없는 호스트도 자사 사이트로 recognize
     categories: [{ key: 'cat', name_ko: '카테고리', total: 10, rank: 1, score: 6.5, mentions_4w: 5, questions: 2 }],
     trend: [],
     co_mentions: [],
@@ -240,6 +240,7 @@ test('playbook: 두 브랜드 비교에서 사각지대·역전 우선순위를 
   assert.equal(pb.flipPriority[1].needed, 2);
   assert.deepEqual(pb.citationGap.rivalOnly.map((s) => s.domain), ['b.example']);
   assert.equal(pb.citationGap.rivalOnly[0].answers, 7);
+  assert.equal(pb.citationGap.rivalOnly[0].ownSite, true); // b.example = 경쟁사 자사 사이트
   // 동반 언급: B 기준에서 경쟁사 A의 상위 목록에 든 'Brand B'(기준 브랜드 자신)는 제외
   assert.deepEqual(battle.playbooks.b.coMentionGap.rivalOnly, []);
   // 질문 격차: 같은 질문 q1에서 AI 1(1 vs 4)이 뒤짐
