@@ -60,7 +60,7 @@ function hasBatchim(value) {
   return false;
 }
 
-function josa(name, afterConsonant, afterVowel) {
+export function josa(name, afterConsonant, afterVowel) {
   return hasBatchim(name) ? afterConsonant : afterVowel;
 }
 
@@ -311,16 +311,26 @@ export function renderBattlePlaybook(battle, opts = {}) {
   /* ---------- 04 인용 출처 사각지대 ---------- */
   const focusSources = Array.isArray(focusEntity.sources) ? focusEntity.sources : [];
   const rivalOnly = pb.citationGap.rivalOnly;
+  const ownMark = (item) => (item.ownSite ? ' <span class="muted">(자사 사이트)</span>' : '');
   const rivalOnlyHtml = rivalOnly.length
     ? `<ul class="plain-list">${rivalOnly
-        .map((s) => `<li><span>${esc(s.domain)}</span><span class="pl-val">${s.answers != null ? `${fmtInt(s.answers)}개 답변` : dash}</span></li>`)
+        .map((s) => `<li><span>${esc(s.domain)}${ownMark(s)}</span><span class="pl-val">${s.answers != null ? `${fmtInt(s.answers)}개 답변` : dash}</span></li>`)
         .join('')}</ul>`
     : '<p class="empty">경쟁사에만 인용된 출처가 없습니다.</p>';
   const focusSourcesHtml = focusSources.length
     ? `<ul class="plain-list">${focusSources
-        .map((s) => `<li><span>${esc(s.domain)}</span><span class="pl-val">${s.answers != null ? `${fmtInt(s.answers)}개 답변` : dash}</span></li>`)
+        .map((s) => `<li><span>${esc(s.domain)}${s.ownSite ? ' <span class="muted">(자사 사이트)</span>' : ''}</span><span class="pl-val">${s.answers != null ? `${fmtInt(s.answers)}개 답변` : dash}</span></li>`)
         .join('')}</ul>`
     : '<p class="empty">표본에 인용 출처 정보가 없습니다.</p>';
+  const rivalOwnSites = rivalOnly.filter((s) => s.ownSite);
+  const rivalOtherSites = rivalOnly.filter((s) => !s.ownSite);
+  const citationAction = rivalOnly.length
+    ? `<p class="action-note"><strong>제안</strong> — ${
+        rivalOtherSites.length ? `${rivalOtherSites.slice(0, 2).map((s) => esc(s.domain)).join(', ')}에서 다뤄지는 내용을 우리 브랜드 콘텐츠·상세 페이지가 근거로 쓰일 수 있게 정리해 보세요. ` : ''
+      }${
+        rivalOwnSites.length ? `${esc(rivalOwnSites.map((s) => s.domain).join(', '))}${josa(rivalOwnSites[0].domain, '은', '는')} 경쟁사 자사 사이트입니다 — 우리도 자사 사이트와 상세 페이지가 AI 답변에 인용될 수 있게 근거를 정리해 보세요. ` : ''
+      }(GenRank.com 인용 출처 집계 기준)</p>`
+    : '';
 
   const citationSection = `<section class="section" id="citation-gap" aria-labelledby="cit-title">
       <header class="section-head">
@@ -338,14 +348,7 @@ export function renderBattlePlaybook(battle, opts = {}) {
           ${focusSourcesHtml}
         </div>
       </div>
-      ${
-        rivalOnly.length
-          ? `<p class="action-note"><strong>제안</strong> — ${rivalOnly
-              .slice(0, 2)
-              .map((s) => esc(s.domain))
-              .join(', ')}에서 다뤄지는 내용을 우리 브랜드 콘텐츠·상세 페이지가 근거로 쓰일 수 있게 정리해 보세요. (GenRank.com 인용 출처 집계 기준)</p>`
-          : ''
-      }
+      ${citationAction}
     </section>`;
 
   /* ---------- 05 질문별 사각지대 ---------- */
@@ -355,7 +358,7 @@ export function renderBattlePlaybook(battle, opts = {}) {
         <span class="section-num">${secNum()}</span>
         <h2 id="q-title">질문별 사각지대</h2>
       </header>
-      <p class="section-note">두 브랜드의 GenRank.com 상위 질문(overview가 주는 각 브랜드 상위 질문, 최대 10개) 중 같은 질문에 함께 오른 질문만 비교했습니다. 그 질문에서 경쟁사가 더 많이 불린 AI 표면만 추렸습니다.</p>
+      <p class="section-note">두 브랜드의 GenRank.com 상위 질문(overview가 주는 각 브랜드 상위 질문, 최대 10개) 중 같은 질문에 함께 오른 질문만 비교했습니다. 그 질문에서 경쟁사가 더 많이 불린 이 화면의 AI 서비스 6곳 표면만 추렸습니다.</p>
       <ul class="gap-list">
         ${pb.questionFlips
           .map(
@@ -414,6 +417,19 @@ export function renderBattlePlaybook(battle, opts = {}) {
     ? `<button type="button" class="btn" id="shareBtn">결과 링크 복사</button>`
     : '';
   const titleTag = opts.headingTag === 'h1' ? 'h1' : 'h2';
+  const aSlug = battle.a.slug || battle.a.id;
+  const bSlug = battle.b.slug || battle.b.id;
+  const hrParams = new URLSearchParams();
+  if (aSlug) hrParams.set('a', aSlug);
+  if (bSlug) hrParams.set('b', bSlug);
+  if (category.key) hrParams.set('category', category.key);
+  const homeLinks = [
+    aSlug ? `<a href="/b/${encodeURIComponent(aSlug)}">${esc(battle.a.name)} 브랜드 사각지대</a>` : '',
+    bSlug ? `<a href="/b/${encodeURIComponent(bSlug)}">${esc(battle.b.name)} 브랜드 사각지대</a>` : '',
+    category.key ? `<a href="/c/${encodeURIComponent(category.key)}">${esc(categoryName)} 진열장 순위</a>` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return `<article class="playbook" data-focus-side="${focusKey}">
     <header class="pb-head">
@@ -430,6 +446,7 @@ export function renderBattlePlaybook(battle, opts = {}) {
     ${citationSection}
     ${questionSection}
     ${evidenceSection}
+    <p class="cta-row"><a class="btn" href="/?${esc(hrParams.toString())}">홈에서 카테고리 바꿔 다시 보기</a> ${homeLinks}</p>
     <p class="source-line">${meta.window?.from_week ? `최근 4주 창 <strong>${esc(meta.window.from_week)} ~ ${esc(meta.window.to_week)}</strong> · ` : ''}측정 주 <strong>${esc(weekLabel(meta.week_start))}</strong> · 방법론 <strong>v${esc(meta.methodology_version || dash)}</strong><br />데이터 원본: ${extLink(meta.categoryUrl, `GenRank.com ${categoryName} 카테고리`)} · ${extLink(focusEntity.genrankUrl, `GenRank.com ${focusName} 브랜드`)} · ${extLink(rivalEntity.genrankUrl, `GenRank.com ${rivalName} 브랜드`)}<br /><strong>출처: GenRank.com</strong></p>
     <p class="footnote">이 페이지는 GenRank.com API v2 응답을 계산한 화면이며 GenRank.com의 공식 서비스가 아닙니다. '역전 우선순위'의 필요한 추가 언급 수는 측정된 언급 수 차이로 계산한 계획용 수치입니다.</p>
   </article>`;
@@ -461,7 +478,7 @@ function caategoriesTable(data) {
 
 export function renderBrandGap(data) {
   if (!data || !data.entity) return '<p class="empty">브랜드 데이터가 없습니다.</p>';
-  const { entity, category, counts, counts: _c, meta } = data;
+  const { entity, category, counts, meta } = data;
   const topFlip = data.flipPriority[0] || null;
   const topBlind = data.blindSpots[0] || null;
 
@@ -510,7 +527,7 @@ export function renderBrandGap(data) {
         </li>`,
         )
         .join('')}</ul>
-      <p class="footnote">GenRank.com overview가 주는 이 브랜드의 상위 질문(최대 10개) 중, 답변 표본이 있는데 언급이 0개인 AI 표면이 있는 질문만 골랐습니다.</p>`
+      <p class="footnote">GenRank.com overview가 주는 이 브랜드의 상위 질문(최대 10개) 중, 답변 표본이 있는데 언급이 0개인 이 화면의 AI 서비스 6곳 표면이 있는 질문만 골랐습니다.</p>`
     : '<p class="empty">질문별 언급 데이터가 없거나, 상위 질문의 모든 AI 표면에서 언급이 있었습니다.</p>';
 
   const trendSeq = data.trend.points.length
@@ -519,7 +536,7 @@ export function renderBrandGap(data) {
 
   const sourcesHtml = data.sources.length
     ? `<ul class="plain-list">${data.sources
-        .map((s) => `<li><span>${esc(s.domain)}</span><span class="pl-val">${s.answers != null ? `${fmtInt(s.answers)}개 답변` : dash}</span></li>`)
+        .map((s) => `<li><span>${esc(s.domain)}${s.ownSite ? ' <span class="muted">(자사 사이트)</span>' : ''}</span><span class="pl-val">${s.answers != null ? `${fmtInt(s.answers)}개 답변` : dash}</span></li>`)
         .join('')}</ul>`
     : '<p class="empty">표본에 인용 출처 정보가 없습니다.</p>';
 

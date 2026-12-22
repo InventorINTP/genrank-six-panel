@@ -268,6 +268,9 @@ test('playbook: 완전 사각지대·역전 우선순위·출처 격차·질문 
   // 가중치 합이 1이 되도록 비중 계산 (데모: 6곳 합 1.0)
   const shareSum = pbA.surfaces.reduce((acc, s) => acc + s.weightShare, 0);
   assert.ok(Math.abs(shareSum - 1) < 0.01);
+  // 카테고리 options가 붙은 뒤 카테고리 격차까지 계산된다
+  assert.equal(pbA.categoryRows.length, 1);
+  assert.equal(pbA.categoryRows[0].key, 'products-beauty-skincare');
 });
 
 test('pickDefaultFocus·pickFlagshipCategory', () => {
@@ -420,6 +423,9 @@ test('SSR 라이브 경로: 가짜 fetch로 /vs · /b · /c 첫 HTML을 만든�
     assert.match(html, /https:\/\/www\.genrank\.com\/ko-kr\/e\/aestura-2/);
     assert.match(html, /0 vs 6/);
     assert.match(html, /질문별 사각지대/);
+    assert.match(html, /카테고리 역전 우선순위/); // 공통 카테고리(스킨케어·클렌징) 격차
+    assert.match(html, /클렌징/);
+    assert.doesNotMatch(html, /Aestura은/);
 
     const brand = await handlePageRequest(new Request('https://genrank-six-panel.pages.dev/b/aestura-2'), env);
     assert.equal(brand.status, 200);
@@ -429,6 +435,7 @@ test('SSR 라이브 경로: 가짜 fetch로 /vs · /b · /c 첫 HTML을 만든�
     assert.match(brandHtml, /스킨케어/); // flagship category chosen over 클렌징
     assert.match(brandHtml, /AI One/);
     assert.match(brandHtml, /스킨케어 추천\?/);
+    assert.doesNotMatch(brandHtml, /Aestura은/);
 
     const category = await handlePageRequest(new Request('https://genrank-six-panel.pages.dev/c/products-beauty-skincare'), env);
     assert.equal(category.status, 200);
@@ -442,8 +449,13 @@ test('SSR 라이브 경로: 가짜 fetch로 /vs · /b · /c 첫 HTML을 만든�
   }
 });
 
-test('SSR 폴백: API가 429면 스냅샷에 있는 페이지는 미리보기로, 없으면 503 안내', async () => {
-  const fakeFetch = async () => new Response(JSON.stringify({ error: 'quota exceeded', code: 'QUOTA_EXCEEDED' }), { status: 429, headers: { 'content-type': 'application/json' } });
+test('SSR 폴백: API가 429면 스냅샷에 있는 페이지는 미리보기로, 없으면 404·503 안내', async () => {
+  const fakeFetch = async (url) => {
+    if (String(url).includes('no-such')) {
+      return new Response(JSON.stringify({ error: 'not found', code: 'NOT_FOUND' }), { status: 404, headers: { 'content-type': 'application/json' } });
+    }
+    return new Response(JSON.stringify({ error: 'quota exceeded', code: 'QUOTA_EXCEEDED' }), { status: 429, headers: { 'content-type': 'application/json' } });
+  };
   const originalFetch = globalThis.fetch;
   globalThis.fetch = fakeFetch;
   resetSharedClient();
@@ -460,8 +472,17 @@ test('SSR 폴백: API가 429면 스냅샷에 있는 페이지는 미리보기로
     assert.match(await vs.text(), /미리보기 스냅샷으로 보여드립니다/);
 
     const unknown = await handlePageRequest(new Request('http://localhost/b/no-such-brand'), env);
-    assert.equal(unknown.status, 503);
-    assert.match(await unknown.text(), /불러오지 못했어요/);
+    assert.equal(unknown.status, 404);
+    assert.match(await unknown.text(), /찾지 못했어요/);
+
+    const unavailable = await handlePageRequest(new Request('http://localhost/b/aestura-2?category=nope'), env);
+    assert.equal(unavailable.status, 200);
+
+    globalThis.fetch = async () => new Response('boom', { status: 500 });
+    resetSharedClient();
+    const failed = await handlePageRequest(new Request('http://localhost/b/no-such-brand'), env);
+    assert.equal(failed.status, 503);
+    assert.match(await failed.text(), /불러오지 못했어요/);
   } finally {
     globalThis.fetch = originalFetch;
     resetSharedClient();
@@ -697,6 +718,11 @@ test('라이브 경로 전체: 가짜 fetch로 /api/battle·/api/status 응답 �
     assert.equal(battle.a.sources[0].domain, 'blog.naver.com');
     assert.equal(battle.meta.week_start, '2026-12-13');
     assert.equal(battle.meta.attribution, '출처: GenRank.com');
+    // 플레이북: 카테고리 options가 붙은 뒤라야 카테고리 격차까지 계산됨
+    assert.equal(battle.defaultFocus, 'b');
+    assert.equal(battle.playbook.categoryRows.length, 2);
+    assert.equal(battle.playbook.categoryFlips[0].key, 'products-beauty-skincare');
+    assert.equal(battle.playbook.categoryFlips[0].rankGap, 1);
 
     const matrixCall = calls.find((c) => c.url.pathname.endsWith('/matrix'));
     assert.equal(matrixCall.auth, 'Bearer grk_test_key');
