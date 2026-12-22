@@ -240,6 +240,8 @@ test('playbook: 두 브랜드 비교에서 사각지대·역전 우선순위를 
   assert.equal(pb.flipPriority[1].needed, 2);
   assert.deepEqual(pb.citationGap.rivalOnly.map((s) => s.domain), ['b.example']);
   assert.equal(pb.citationGap.rivalOnly[0].answers, 7);
+  // 동반 언급: B 기준에서 경쟁사 A의 상위 목록에 든 'Brand B'(기준 브랜드 자신)는 제외
+  assert.deepEqual(battle.playbooks.b.coMentionGap.rivalOnly, []);
   // 질문 격차: 같은 질문 q1에서 AI 1(1 vs 4)이 뒤짐
   assert.equal(pb.questionFlips.length, 1);
   assert.equal(pb.questionFlips[0].slug, 'q1');
@@ -265,8 +267,8 @@ test('playbook: 완전 사각지대·역전 우선순위·출처 격차·질문 
   assert.deepEqual(pbB.citationGap.rivalOnly.map((s) => s.domain), ['oliveyoung.co.kr']);
   assert.equal(pbB.citationGap.rivalOnly[0].answers, 21);
   assert.deepEqual(pbB.citationGap.focusOnly.map((s) => s.domain), []);
-  // 동반 언급: 경쟁사(Aestura) 상위 3개 중 토리든 상위 3개에 없고, 기준 브랜드 자신도 아닌 것 → Dr.G
-  assert.deepEqual(pbB.coMentionGap.rivalOnly.map((x) => x.name), ['Dr.G']);
+  // 동반 언급: Aestura의 상위 3개(토리든·라운드랩·Dr.G)는 토리든 상위 3개(라운드랩·Aestura·Dr.G)와 겹치고 기준 브랜드 자신(토리든)은 제외 → 없음
+  assert.deepEqual(pbB.coMentionGap.rivalOnly, []);
   // 가중치 합이 1이 되도록 비중 계산 (데모: 6곳 합 1.0)
   const shareSum = pbA.surfaces.reduce((acc, s) => acc + s.weightShare, 0);
   assert.ok(Math.abs(shareSum - 1) < 0.01);
