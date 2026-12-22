@@ -63,7 +63,7 @@ try {
   const { options } = pickCategoryOptions(aOv, bOv);
   if (!options.length) throw new Error('공통 카테고리가 없습니다. 다른 두 브랜드로 시도해 보세요.');
   const key = chooseCategoryKey(options, null);
-  log('공통 카테고리', options.map((o) => `${o.name}(${o.total})`).join(', ') + ` → 선택: ${key}`);
+  log('공통 카테고리', options.map((o) => `${o.name}(${o.total}개·${o.rankA}위/${o.rankB}위)`).join(', ') + ` → 선택: ${key}`);
 
   const matrix = await client.matrix(key, [aOv.entity.id, bOv.entity.id]);
   log('matrix', `${matrix.surfaces.length}개 AI 서비스 · 행 ${matrix.rows.length}개 · 측정 주 ${matrix.meta?.week_start}`);
@@ -74,7 +74,16 @@ try {
     console.log(`  - ${s.name}: ${battle.a.name} ${s.mentionsA} / ${battle.b.name} ${s.mentionsB} (답변 ${s.trials}개 중) → ${s.winner === 'tie' ? '동점' : s.winner === 'a' ? battle.a.name : battle.b.name}`);
   }
   console.log(`  ⇒ ${battle.tally.a} : ${battle.tally.b} (동점 ${battle.tally.tie}) · 측정 주 ${battle.meta.week_start} · 방법론 v${battle.meta.methodology_version} · 출처: GenRank.com`);
-  console.log('\n라이브 연결 정상 ✔');
+
+  const pb = battle.playbook;
+  console.log(`\n진열장 사각지대(기본 기준: ${pb.focusName}):`);
+  console.log(`  - 완전 사각지대 ${pb.counts.blind}곳 · 뒤짐 ${pb.counts.trail}곳 · 동점 ${pb.counts.level}곳 · 둘 다 0 ${pb.counts.open}곳`);
+  if (pb.flipPriority[0]) {
+    const f = pb.flipPriority[0];
+    console.log(`  - 역전 1순위: ${f.name} (+${f.needed}개 답변, ${f.focusMentions} vs ${f.rivalMentions})`);
+  }
+  if (pb.categoryFlips[0]) console.log(`  - 역전 카테고리 1순위: ${pb.categoryFlips[0].name} (${pb.categoryFlips[0].rankGap}계단)`);
+  console.log('\n라이브 연결 정상');
 } catch (err) {
   console.error(`\n라이브 점검 실패 [${err.code || 'ERROR'}]: ${err.message}`);
   if (err.status) console.error(`HTTP ${err.status}${err.retryAfter ? ` · Retry-After ${err.retryAfter}s` : ''}`);

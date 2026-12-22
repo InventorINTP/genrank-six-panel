@@ -2,7 +2,7 @@
   "name": "genrank-six-panel",
   "version": "1.0.0",
   "private": true,
-  "description": "AI 6인 심사단 — 두 브랜드, 6개 AI의 표심. GenRank.com API v2로 만든 AI 추천 비교 서비스",
+  "description": "AI 진열장 플레이북 — AI 서비스 6곳의 사각지대와 역전 순서. GenRank.com API v2로 만든 AI 진열장 진단 도구",
   "type": "module",
   "engines": {
     "node": ">=18"

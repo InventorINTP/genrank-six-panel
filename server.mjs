@@ -20,6 +20,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handleApiRequest } from './lib/genrank.mjs';
+import { handlePageRequest } from './lib/pages.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -64,6 +65,7 @@ const MIME = {
   '.woff': 'font/woff',
   '.otf': 'font/otf',
   '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 const SECURITY_HEADERS = {
@@ -80,20 +82,38 @@ function sendJson(res, status, body) {
   res.end(text);
 }
 
+function serverEnv() {
+  return { GENRANK_API_KEY: process.env.GENRANK_API_KEY || '', DEMO_MODE: process.env.DEMO_MODE || '' };
+}
+
+async function relayResponse(req, res, response) {
+  const buf = Buffer.from(await response.arrayBuffer());
+  const headers = { ...SECURITY_HEADERS };
+  response.headers.forEach((value, key) => {
+    headers[key] = value;
+  });
+  res.writeHead(response.status, headers);
+  res.end(req.method === 'HEAD' ? undefined : buf);
+}
+
 async function handleApi(req, res, url) {
   const request = new Request(url.toString(), { method: req.method, headers: {} });
-  const env = { GENRANK_API_KEY: process.env.GENRANK_API_KEY || '', DEMO_MODE: process.env.DEMO_MODE || '' };
   try {
-    const response = await handleApiRequest(request, env);
-    const buf = Buffer.from(await response.arrayBuffer());
-    const headers = { ...SECURITY_HEADERS };
-    response.headers.forEach((value, key) => {
-      headers[key] = value;
-    });
-    res.writeHead(response.status, headers);
-    res.end(buf);
+    const response = await handleApiRequest(request, serverEnv());
+    await relayResponse(req, res, response);
   } catch (err) {
     console.error('[genrank-six-panel] api handler error:', err?.message || err);
+    sendJson(res, 500, { ok: false, error: '서버에서 문제가 생겼어요.', code: 'INTERNAL' });
+  }
+}
+
+async function handlePage(req, res, url) {
+  const request = new Request(url.toString(), { method: req.method, headers: {} });
+  try {
+    const response = await handlePageRequest(request, serverEnv());
+    await relayResponse(req, res, response);
+  } catch (err) {
+    console.error('[genrank-six-panel] page handler error:', err?.message || err);
     sendJson(res, 500, { ok: false, error: '서버에서 문제가 생겼어요.', code: 'INTERNAL' });
   }
 }
@@ -164,6 +184,10 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
       await handleApi(req, res, url);
+      return;
+    }
+    if (/^\/(b|c|vs)\//.test(url.pathname)) {
+      await handlePage(req, res, url);
       return;
     }
     await serveStatic(req, res, url.pathname);
