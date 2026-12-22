@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AI 6인 심사단 — 두 브랜드, 6개 AI의 표심</title>
+  <meta name="description" content="두 브랜드 중 AI 서비스 6곳이 각각 어느 쪽을 더 많이 추천했는지 한 판에 비교합니다. GenRank.com 데이터로 순위, 최근 4주 변화, 함께 불린 브랜드, 인용 출처까지 보여드립니다." />
+  <meta name="theme-color" content="#f6f4ef" />
+  <meta property="og:title" content="AI 6인 심사단 — 두 브랜드, 6개 AI의 표심" />
+  <meta property="og:description" content="GenRank.com 데이터로 AI 서비스 6곳의 표심을 한 판에. ChatGPT·네이버 AI 브리핑·Claude·Gemini·구글 AI 개요·네이버 AI탭." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="AI 6인 심사단 처음으로">
+      <span class="brand-mark" aria-hidden="true">6</span>
+      <span class="brand-name">AI 6인 심사단</span>
+    </a>
+    <div class="topbar-right">
+      <span id="modeBadge" class="badge badge-demo" hidden>미리보기</span>
+      <a class="topbar-link" href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <div id="demoBanner" class="demo-banner" role="status" hidden>
+    <strong>미리보기 모드</strong> — API 키가 연결되지 않아 2026-51 스킨케어 공개 페이지 스냅샷(일부)으로 보여드립니다. 실제 배포에서는 GenRank.com API를 실시간으로 불러옵니다.
+  </div>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">GenRank.com 데이터로 만든 AI 추천 비교 도구</p>
+      <h1 id="hero-title">두 브랜드,<br /><span class="hl">6개 AI의 표심</span>은?</h1>
+      <p class="lede">
+        장바구니에 나란히 담아 둔 두 후보, 결제 전에 망설여진다면 — AI 서비스 6곳이 각각 어느 쪽을 더 많이 추천했는지
+        한 판에 세어 드립니다. 종합 순위와 최근 4주 변화, 함께 불린 브랜드까지.
+      </p>
+      <p id="editionPill" class="edition-pill" role="status">
+        <span class="edition-dot" aria-hidden="true"></span>
+        <span id="editionText">이번 주 에디션 확인 중…</span>
+      </p>
+    </section>
+
+    <section class="picker card" aria-labelledby="picker-heading">
+      <div class="picker-head">
+        <h2 id="picker-heading">비교할 두 브랜드</h2>
+        <p class="picker-sub">브랜드 이름을 검색해서 고르면 바로 개표해요.</p>
+      </div>
+
+      <div class="slot-grid">
+        <div class="slot slot-a" data-slot="a">
+          <label class="slot-label" for="inputA"><span class="dot dot-a" aria-hidden="true"></span>브랜드 A</label>
+          <div class="combo" data-combo="a">
+            <input id="inputA" class="combo-input" type="search" autocomplete="off" spellcheck="false"
+                   role="combobox" aria-expanded="false" aria-controls="listA" aria-autocomplete="list"
+                   placeholder="예: Aestura" enterkeyhint="search" maxlength="100" />
+            <ul id="listA" class="combo-list" role="listbox" aria-label="브랜드 A 검색 결과" hidden></ul>
+          </div>
+          <div class="selected" data-selected="a" hidden></div>
+        </div>
+
+        <div class="vs-badge" aria-hidden="true"><span>VS</span></div>
+
+        <div class="slot slot-b" data-slot="b">
+          <label class="slot-label" for="inputB"><span class="dot dot-b" aria-hidden="true"></span>브랜드 B</label>
+          <div class="combo" data-combo="b">
+            <input id="inputB" class="combo-input" type="search" autocomplete="off" spellcheck="false"
+                   role="combobox" aria-expanded="false" aria-controls="listB" aria-autocomplete="list"
+                   placeholder="예: 토리든" enterkeyhint="search" maxlength="100" />
+            <ul id="listB" class="combo-list" role="listbox" aria-label="브랜드 B 검색 결과" hidden></ul>
+          </div>
+          <div class="selected" data-selected="b" hidden></div>
+        </div>
+      </div>
+
+      <div id="categoryRow" class="category-row" hidden>
+        <span class="category-label">비교할 카테고리</span>
+        <div id="categoryChips" class="chips" role="group" aria-label="비교할 카테고리 선택"></div>
+      </div>
+
+      <p id="pickerHint" class="picker-hint" role="status">브랜드 두 곳을 고르면 표심을 세기 시작해요.</p>
+
+      <div class="examples">
+        <span class="examples-label">바로 해 보기</span>
+        <div id="exampleChips" class="chips"></div>
+      </div>
+    </section>
+
+    <section id="result" class="result" hidden aria-live="polite">
+      <div id="resultLoading" class="card result-loading" hidden>
+        <div class="loading-head">
+          <span class="spinner" aria-hidden="true"></span>
+          <p id="loadingText">6개 AI의 표를 세고 있어요…</p>
+        </div>
+        <div class="skeleton skeleton-scoreboard"></div>
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+      </div>
+
+      <div id="resultError" class="card result-error" hidden>
+        <p class="error-emoji" aria-hidden="true">🙃</p>
+        <h2 id="errorTitle">표를 세지 못했어요</h2>
+        <p id="errorMessage"></p>
+        <button id="retryBtn" class="btn btn-dark" type="button">다시 시도</button>
+      </div>
+
+      <div id="resultContent" hidden></div>
+    </section>
+
+    <section class="how" aria-labelledby="how-heading">
+      <h2 id="how-heading">이렇게 답합니다</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-num">1</span>
+          <div><strong>두 브랜드를 검색해 고릅니다.</strong><br />GenRank.com 지수에 오른 브랜드라면 무엇이든 찾을 수 있어요. (한국어 지수 기준)</div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div><strong>함께 순위에 오른 카테고리를 찾습니다.</strong><br />두 브랜드가 둘 다 순위에 있는 카테고리가 여러 개면, 가장 구체적인 카테고리를 먼저 보여주고 바꿀 수 있게 해요.</div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div><strong>AI 서비스 6곳의 표를 각각 셉니다.</strong><br />최근 4주 동안 그 카테고리 질문에 대한 답변 중, AI 서비스마다 브랜드 이름을 부른 답변 수를 비교해 한 표씩 나눠요.</div>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          <div><strong>순위·추이·함께 불린 브랜드·출처를 붙입니다.</strong><br />GenRank.com 종합 순위와 점수, 최근 4주 순위 변화, 같은 답변에 함께 나온 브랜드, AI가 인용한 출처를 한 화면에 보여드려요.</div>
+        </li>
+      </ol>
+
+      <div class="notes">
+        <h3>숫자를 읽는 법</h3>
+        <ul>
+          <li><strong>AI 서비스별 언급</strong>은 그 카테고리 질문에 대한 최근 4주 응답 <em>N</em>개 중, 해당 AI 서비스가 그 브랜드 이름을 부른 답변 수예요. 화면에는 <em>언급 수 / 전체 답변 수</em>를 그대로 적어요.</li>
+          <li><strong>GenRank.com 점수</strong>는 AI가 브랜드를 더 자주, 더 앞에서 언급한 정도를 합산한 값이라 상한이 없어요. 같은 카테고리 안에서만 비교할 수 있어요.</li>
+          <li>AI 추천은 <strong>제품 품질이나 판매량 순위가 아니에요.</strong> 표본이 작으면 한 칸 차이는 우연일 수 있어요.</li>
+          <li>모든 순위·언급 수는 <strong>측정 주</strong>와 <strong>방법론 버전</strong>이 붙어 있어요. 화면의 숫자는 같은 주 GenRank.com API 응답과 같아요.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer-source">데이터: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> API v2 · <strong>출처: GenRank.com</strong></p>
+    <p class="fine">
+      GenRank.com 점수는 AI가 브랜드를 더 자주·더 앞에서 언급한 정도를 나타내며 제품 품질이나 판매량 순위가 아닙니다.
+      이 서비스는 GenRank.com 개발·영상 공모전 2027 참가작이며, GenRank.com의 공식 서비스가 아닙니다.
+    </p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
