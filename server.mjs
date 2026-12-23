@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * AI 6인 심사단 — 로컬 / 일반 Node 호스트용 서버 (의존성 0개, Node 18+)
+ * AI 면접표 — 로컬 / 일반 Node 호스트용 서버 (의존성 0개, Node 18+)
  *
  *   node server.mjs
  *
  * 역할
  *  - public/ 정적 파일 제공
+ *  - `/`, `/q/<slug>`, `/ai/<slug>`, `/c/<key>` 페이지를 lib/pages.mjs의 handlePageRequest로 서버 렌더
  *  - /api/* 요청을 lib/genrank.mjs의 handleApiRequest로 넘김 (GenRank.com API 키는 서버에만)
  *
  * 환경변수 (.env 파일도 읽습니다)
@@ -43,7 +44,7 @@ async function loadDotEnv() {
       if (key && process.env[key] === undefined) process.env[key] = value;
     }
   } catch (err) {
-    if (err?.code !== 'ENOENT') console.warn(`[genrank-six-panel] .env를 읽지 못했어요: ${err.message}`);
+    if (err?.code !== 'ENOENT') console.warn(`[ai-interview] .env를 읽지 못했어요: ${err.message}`);
   }
 }
 
@@ -102,7 +103,7 @@ async function handleApi(req, res, url) {
     const response = await handleApiRequest(request, serverEnv());
     await relayResponse(req, res, response);
   } catch (err) {
-    console.error('[genrank-six-panel] api handler error:', err?.message || err);
+    console.error('[ai-interview] api handler error:', err?.message || err);
     sendJson(res, 500, { ok: false, error: '서버에서 문제가 생겼어요.', code: 'INTERNAL' });
   }
 }
@@ -113,7 +114,7 @@ async function handlePage(req, res, url) {
     const response = await handlePageRequest(request, serverEnv());
     await relayResponse(req, res, response);
   } catch (err) {
-    console.error('[genrank-six-panel] page handler error:', err?.message || err);
+    console.error('[ai-interview] page handler error:', err?.message || err);
     sendJson(res, 500, { ok: false, error: '서버에서 문제가 생겼어요.', code: 'INTERNAL' });
   }
 }
@@ -186,13 +187,13 @@ const server = http.createServer(async (req, res) => {
       await handleApi(req, res, url);
       return;
     }
-    if (url.pathname === '/' || /^\/(q|b|c)\//.test(url.pathname)) {
+    if (url.pathname === '/' || /^\/(q|ai|c)\//.test(url.pathname)) {
       await handlePage(req, res, url);
       return;
     }
     await serveStatic(req, res, url.pathname);
   } catch (err) {
-    console.error('[genrank-six-panel] request error:', err?.message || err);
+    console.error('[ai-interview] request error:', err?.message || err);
     if (!res.headersSent) sendJson(res, 500, { ok: false, error: '서버에서 문제가 생겼어요.', code: 'INTERNAL' });
     else res.end();
   }
@@ -200,8 +201,8 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   const live = Boolean(process.env.GENRANK_API_KEY) && String(process.env.DEMO_MODE || '').toLowerCase() !== '1' && String(process.env.DEMO_MODE || '').toLowerCase() !== 'true';
-  console.log(`[genrank-six-panel] http://localhost:${PORT} 에서 실행 중 (${live ? 'LIVE: GenRank.com API 연결' : 'DEMO: API 키 없음 — 공개 스냅샷 미리보기'})`);
-  if (!live && process.env.GENRANK_API_KEY) console.log('[genrank-six-panel] DEMO_MODE가 켜져 있어 스냅샷으로 동작합니다.');
+  console.log(`[ai-interview] http://localhost:${PORT} 에서 실행 중 (${live ? 'LIVE: GenRank.com API 연결' : 'DEMO: API 키 없음 — 공개 스냅샷 미리보기'})`);
+  if (!live && process.env.GENRANK_API_KEY) console.log('[ai-interview] DEMO_MODE가 켜져 있어 스냅샷으로 동작합니다.');
 });
 
 for (const sig of ['SIGINT', 'SIGTERM']) {
