@@ -90,6 +90,6 @@ server.mjs            로컬 Node 서버 (의존성 0)
 - **데이터**: GenRank.com API v2만 사용(`questions/{slug}/results`, `runs`). 출처: GenRank.com.
 - **폰트**: 오픈소스 Pretendard(`public/fonts/`, 라이선스 `public/fonts/NOTICE.md`). 아이콘·그림은 자체 제작.
 
-## 화면
+## 화면 확인
 
-`docs/screenshots/` — 홈(데스크톱·모바일), 질문 면접, AI 면접관, 카테고리, 면접표 채운 모습.
+로컬에서 `node server.mjs`를 열고 1280px·390px에서 확인했습니다. 라이브 배포 후 `docs/screenshots/`에 스크린샷을 넣습니다.
