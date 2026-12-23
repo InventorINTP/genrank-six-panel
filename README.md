@@ -85,7 +85,7 @@ GenRank.com은 매주 한국어 질문을 AI 서비스 6곳(GPT-6 Luna · Naver 
 | --- | --- | --- |
 | 질문 페이지 `/q/<slug>` · `/api/question` | `GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko` | 메모리 12시간 + ETag(`If-None-Match` → 304) |
 | 홈 · `/ai/` · `/c/` · `/api/status` | `GET https://www.genrank.com/api/v2/runs?language=ko&scope=national&weeks=1` | 메모리 5분 |
-| **지난 판 비교** (라이브 홈·`/q`·`/ai`·`/c`) | `GET /runs?scope=national&weeks=4` → 직전 측정 주를 찾아 `GET /questions/{slug}/results?week=<직전 주>` 8개 | 메모리 12시간 (`previous-summary:<이번 주>`) |
+| **지난 판 비교** (라이브 홈·`/q`·`/ai`·`/c`) | `GET /runs?scope=national&weeks=4` → 직전 측정 주를 찾아 `GET /questions/{slug}/results?week=<직전 주>` 8개 | 메모리 12시간 (`previous-summary:<이번 주>`) · 화면은 최대 2.5초만 기다림 |
 
 - **새 주차 갱신**: `/runs`의 `week_start`가 스냅샷 주(`2026-12-20`)와 같으면 질문 호출 없이 스냅샷을 그대로 쓰고, **새 주차가 나오면 질문 8개를 라이브로 다시 불러** 재계산(12시간 캐시, 출처 `live`).
 - **지난 판 비교**: 직전 주가 없거나 하나라도 실패하면 `null` → 화면은 "이번 판이 첫 기록입니다 / 다음 판부터 비교" 문구로 대신한다. (스냅샷·미리보기 모드에서는 호출하지 않음)
