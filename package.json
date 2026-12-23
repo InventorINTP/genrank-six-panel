@@ -1,8 +1,8 @@
 {
   "name": "genrank-six-panel",
-  "version": "1.0.0",
+  "version": "4.0.0",
   "private": true,
-  "description": "AI 편향 영수증 — AI 6곳이 몰래 밀어주는 브랜드와 한 줄 반박 질문. GenRank.com API v2로 만드는 영수증",
+  "description": "AI 면접표 — 화장품 추천을 받기 전에, AI가 되묻는 것부터 답해 두는 면접표. GenRank.com API v2의 AI 답변 원문으로 만듭니다.",
   "type": "module",
   "engines": {
     "node": ">=18"
@@ -10,6 +10,8 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node scripts/test.mjs",
-    "check:live": "node scripts/live-check.mjs"
+    "check:live": "node scripts/live-check.mjs",
+    "build:snapshot": "node scripts/build-snapshot.mjs",
+    "build:og": "node scripts/build-og-data.mjs && python3 scripts/og-pages.py"
   }
 }

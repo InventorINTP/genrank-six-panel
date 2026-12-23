@@ -1,105 +1,68 @@
 #!/usr/bin/env node
 /**
- * 개발용 도구 — 오프라인 스냅샷(lib/demo-data.mjs, 2026-12-20 주 GenRank.com API 응답)에서
- * 페이지별 Open Graph 이미지 문구(scripts/og-data.json)를 만듭니다.
+ * 개발용 도구 — 오프라인 스냅샷(lib/snapshot.mjs)에서 페이지별 Open Graph 이미지 문구
+ * (scripts/og-data.json)를 만듭니다.
  *
  *   node scripts/build-og-data.mjs
- *   python3 scripts/og-pages.py      # → public/og/*.png
+ *   python3 scripts/og-pages.py      # → public/og/*.png (18장)
  */
 
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEMO_DATA } from '../lib/demo-data.mjs';
-import { brandFindings, categoryFindings, questionFindings, shortModel } from '../public/render.mjs';
+import { SNAPSHOT_QUESTIONS, SNAPSHOT_WEEK } from '../lib/snapshot.mjs';
+import { summarizeQuestions, weekLabel } from '../lib/interview.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(__dirname, 'og-data.json');
 
-const strip = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const summary = summarizeQuestions(SNAPSHOT_QUESTIONS, SNAPSHOT_WEEK);
+const week = summary.week || SNAPSHOT_WEEK;
+const data = {};
 
-const OUT_NAME = {
-  'b/aestura-2': 'b-aestura-2',
-  'b/토리든': 'b-toriden',
-  'b/라운드랩': 'b-roundlab',
-  'b/dr-g': 'b-dr-g',
-  'b/설화수': 'b-seolhwasu',
-  'b/iope': 'b-iope',
-  'b/아누아': 'b-anua',
-  'b/la-roche-posay-2': 'b-laroche-posay',
+data.home = {
+  out: 'home',
+  kicker: `GenRank.com 데이터 · 측정 주 ${weekLabel(week)}`,
+  title: 'AI 면접표',
+  sub1: `AI 6곳의 답변 ${summary.totals.answers}개 중 ${summary.totals.followUps}개(${summary.totals.rate}%)가 되묻었습니다`,
+  sub2: `많이 묻는 것: ${summary.topics.slice(0, 3).map((t) => `${t.label} ${t.count}`).join(' · ')}`,
+  stamp: '면접표',
+  url: '/',
 };
 
-const data = {};
-const stampOf = (week) => `${String(week || '').slice(5).replace('-', '.')} 검증`;
-
-// 홈 — 대표 질문 영수증의 요약
-{
-  const rec = DEMO_DATA.questions['beauty-skincare-best-general-4'];
-  const f = questionFindings(rec);
-  data.home = {
-    out: 'home',
-    kind: 'home',
-    kicker: `GenRank.com 데이터 · 측정 주 ${rec.week}(일)`,
-    title: 'AI가 쓴 내 소비 영수증',
-    sub1: `“${rec.question.text}”`,
-    sub2: strip(f[0]?.title || ''),
-    lines: rec.firstVotes.slice(0, 3).map((v) => [v.name, `${v.count}곳`]),
-    no: rec.receiptNo,
-    week: rec.week,
-    stamp: stampOf(rec.week),
-    url: '/',
+for (const q of summary.questions) {
+  data[`q/${q.slug}`] = {
+    out: `q-${q.slug}`,
+    kicker: `질문 면접 · ${q.categoryName} · 측정 주 ${weekLabel(week)}`,
+    title: `“${q.text}”`,
+    sub1: `AI 6곳의 답변 ${q.total}개 중 ${q.followUpCount}개가 되물었습니다`,
+    sub2: q.topics.length ? `많이 묻는 것: ${q.topics.slice(0, 3).map((t) => `${t.label} ${t.count}`).join(' · ')}` : '되묻지 않고 추천 목록을 정리했습니다',
+    stamp: `${q.followUpCount}/6`,
+    url: `/q/${q.slug}`,
   };
 }
 
-for (const [slug, rec] of Object.entries(DEMO_DATA.questions)) {
-  const f = questionFindings(rec);
-  data[`q/${slug}`] = {
-    out: `q-${slug}`,
-    kind: 'question',
-    kicker: `질문 영수증${rec.category ? ` · ${rec.category.name}` : ''} · 측정 주 ${rec.week}(일)`,
-    title: `“${rec.question.text}”`,
-    sub1: strip(f[0]?.title || ''),
-    sub2: strip(f[1]?.title || ''),
-    lines: rec.firstVotes.slice(0, 3).map((v) => [v.name, `${v.count}곳`]),
-    no: rec.receiptNo,
-    week: rec.week,
-    stamp: stampOf(rec.week),
-    url: `/q/${slug}`,
+for (const m of summary.models) {
+  data[`ai/${m.slug}`] = {
+    out: `ai-${m.slug}`,
+    kicker: `AI 면접관 · 측정 주 ${weekLabel(week)}`,
+    title: m.name,
+    sub1: `질문 ${m.questions}개 중 ${m.followUps}번 되물었습니다`,
+    sub2: m.topics.length ? `주로 묻는 것: ${m.topics.slice(0, 3).map((t) => `${t.label} ${t.count}`).join(' · ')}` : '되묻지 않고 표·목록으로 정리합니다',
+    stamp: `${m.followUps}/${m.questions}`,
+    url: `/ai/${m.slug}`,
   };
 }
 
-for (const [key, rec] of Object.entries(DEMO_DATA.categories)) {
-  const f = categoryFindings(rec);
-  data[`c/${key}`] = {
-    out: `c-${key}`,
-    kind: 'category',
-    kicker: `카테고리 영수증 · ${rec.category.name} · 측정 주 ${rec.week}(일)`,
-    title: `${rec.category.name} — 이번 주 가장 많이 불린 브랜드`,
-    sub1: strip(f[0]?.title || ''),
-    sub2: strip(f[1]?.title || ''),
-    lines: rec.leaders.slice(0, 4).map((r) => [r.name, `${r.mentions}표 ${Math.round(r.share * 10) / 10}%`]),
-    no: rec.receiptNo,
-    week: rec.week,
-    stamp: stampOf(rec.week),
-    url: `/c/${key}`,
-  };
-}
-
-for (const [slug, rec] of Object.entries(DEMO_DATA.brands)) {
-  const f = brandFindings(rec);
-  const cells = rec.cells.slice().sort((a, b) => b.mentions - a.mentions).slice(0, 3);
-  data[`b/${slug}`] = {
-    out: OUT_NAME[`b/${slug}`],
-    kind: 'brand',
-    kicker: `브랜드 영수증 · ${rec.category.name} · 측정 주 ${rec.week}(일)`,
-    title: `${rec.entity.name} — 이번 주 AI 6곳이 부른 방식`,
-    sub1: strip(f[0]?.title || ''),
-    sub2: strip(f[1]?.title || ''),
-    lines: cells.map((c) => [shortModel(c.name), `${c.mentions}/${c.trials ?? '-'}회`]),
-    no: rec.receiptNo,
-    week: rec.week,
-    stamp: stampOf(rec.week),
-    url: `/b/${encodeURIComponent(slug)}`,
+for (const c of summary.categories) {
+  data[`c/${c.key}`] = {
+    out: `c-${c.key}`,
+    kicker: `카테고리 · 측정 주 ${weekLabel(week)}`,
+    title: `${c.name} — AI가 되묻는 것`,
+    sub1: `질문 ${c.questions.length}개 · 답변 ${c.answers}개 중 ${c.followUps}개(${c.rate}%)가 되물었습니다`,
+    sub2: c.questions.slice(0, 2).map((q) => `“${q.text}”`).join(' · '),
+    stamp: `${c.followUps}/${c.answers}`,
+    url: `/c/${c.key}`,
   };
 }
 

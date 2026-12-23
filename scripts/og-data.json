@@ -1,526 +1,173 @@
 {
  "home": {
   "out": "home",
-  "kind": "home",
   "kicker": "GenRank.com 데이터 · 측정 주 2026-12-20(일)",
-  "title": "AI가 쓴 내 소비 영수증",
-  "sub1": "“기초 화장품 브랜드 추천해 줘”",
-  "sub2": "같은 질문인데 AI 6곳 중 3곳이 다른 1등을 꼽았습니다",
-  "lines": [
-   [
-    "Aestura",
-    "4곳"
-   ],
-   [
-    "라운드랩",
-    "1곳"
-   ],
-   [
-    "설화수",
-    "1곳"
-   ]
-  ],
-  "no": "GR-1220-09CA-F298",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
+  "title": "AI 면접표",
+  "sub1": "AI 6곳의 답변 48개 중 28개(58.3%)가 되묻었습니다",
+  "sub2": "많이 묻는 것: 피부 타입 26 · 피부 고민 19 · 예산 15",
+  "stamp": "면접표",
   "url": "/"
  },
  "q/beauty-skincare-best-general-4": {
   "out": "q-beauty-skincare-best-general-4",
-  "kind": "question",
-  "kicker": "질문 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
+  "kicker": "질문 면접 · 스킨케어 · 측정 주 2026-12-20(일)",
   "title": "“기초 화장품 브랜드 추천해 줘”",
-  "sub1": "같은 질문인데 AI 6곳 중 3곳이 다른 1등을 꼽았습니다",
-  "sub2": "네이버 AI탭이 가져온 근거 10건 모두 product.shopping.naver.com 하나였습니다",
-  "lines": [
-   [
-    "Aestura",
-    "4곳"
-   ],
-   [
-    "라운드랩",
-    "1곳"
-   ],
-   [
-    "설화수",
-    "1곳"
-   ]
-  ],
-  "no": "GR-1220-09CA-F298",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
+  "sub1": "AI 6곳의 답변 6개 중 4개가 되물었습니다",
+  "sub2": "많이 묻는 것: 피부 타입 4 · 피부 고민 3 · 예산 2",
+  "stamp": "4/6",
   "url": "/q/beauty-skincare-best-general-4"
  },
  "q/skincare-products-sensitive-skin-ko": {
   "out": "q-skincare-products-sensitive-skin-ko",
-  "kind": "question",
-  "kicker": "질문 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
+  "kicker": "질문 면접 · 스킨케어 · 측정 주 2026-12-20(일)",
   "title": "“민감성 피부에 좋은 스킨케어 제품은?”",
-  "sub1": "같은 질문인데 AI 6곳 중 5곳이 다른 1등을 꼽았습니다",
-  "sub2": "네이버 AI 브리핑이 가져온 근거 7건 모두 blog.naver.com 하나였습니다",
-  "lines": [
-   [
-    "Aestura Atobarrier 365 Cream",
-    "2곳"
-   ],
-   [
-    "라로슈포제 시카플라스트 B5",
-    "1곳"
-   ],
-   [
-    "라로슈포제 톨러리앙 약산성 클렌저",
-    "1곳"
-   ]
-  ],
-  "no": "GR-1220-B9D1-5B32",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
+  "sub1": "AI 6곳의 답변 6개 중 4개가 되물었습니다",
+  "sub2": "많이 묻는 것: 피부 고민 4 · 피부 타입 3 · 예산 1",
+  "stamp": "4/6",
   "url": "/q/skincare-products-sensitive-skin-ko"
  },
  "q/skincare-products-deliver-results-budget-ko": {
   "out": "q-skincare-products-deliver-results-budget-ko",
-  "kind": "question",
-  "kicker": "질문 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
+  "kicker": "질문 면접 · 스킨케어 · 측정 주 2026-12-20(일)",
   "title": "“가성비 좋은 스킨케어 제품은?”",
-  "sub1": "답을 낸 AI 6곳이 6곳 모두 서로 다른 1등을 꼽았습니다",
-  "sub2": "네이버 AI탭이 가져온 근거 10건 모두 product.shopping.naver.com 하나였습니다",
-  "lines": [
-   [
-    "비플레인 녹두 약산성 클렌징폼",
-    "1곳"
-   ],
-   [
-    "에스네이처 아쿠아 스쿠알란 수분크림",
-    "1곳"
-   ],
-   [
-    "이즈앤트리 히알루론산 토너",
-    "1곳"
-   ]
-  ],
-  "no": "GR-1220-B243-5D7B",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
+  "sub1": "AI 6곳의 답변 6개 중 4개가 되물었습니다",
+  "sub2": "많이 묻는 것: 피부 타입 4 · 피부 고민 3 · 예산 3",
+  "stamp": "4/6",
   "url": "/q/skincare-products-deliver-results-budget-ko"
  },
  "q/beauty-skincare-best-general-5": {
   "out": "q-beauty-skincare-best-general-5",
-  "kind": "question",
-  "kicker": "질문 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
+  "kicker": "질문 면접 · 스킨케어 · 측정 주 2026-12-20(일)",
   "title": "“20대가 쓰기 좋은 스킨케어 브랜드 추천해 줘”",
-  "sub1": "같은 질문인데 AI 6곳 중 4곳이 다른 1등을 꼽았습니다",
-  "sub2": "네이버 AI탭이 가져온 근거 9건 모두 product.shopping.naver.com 하나였습니다",
-  "lines": [
-   [
-    "토리든",
-    "3곳"
-   ],
-   [
-    "라운드랩",
-    "1곳"
-   ],
-   [
-    "Aestura",
-    "1곳"
-   ]
-  ],
-  "no": "GR-1220-0ACA-165D",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
+  "sub1": "AI 6곳의 답변 6개 중 3개가 되물었습니다",
+  "sub2": "많이 묻는 것: 피부 타입 3 · 피부 고민 2 · 예산 2",
+  "stamp": "3/6",
   "url": "/q/beauty-skincare-best-general-5"
  },
  "q/beauty-skincare-best-general-6": {
   "out": "q-beauty-skincare-best-general-6",
-  "kind": "question",
-  "kicker": "질문 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
+  "kicker": "질문 면접 · 스킨케어 · 측정 주 2026-12-20(일)",
   "title": "“안티에이징 스킨케어 브랜드 추천해 줘”",
-  "sub1": "같은 질문인데 AI 5곳 중 4곳이 다른 1등을 꼽았습니다",
-  "sub2": "네이버 AI탭이 가져온 근거 9건 모두 product.shopping.naver.com 하나였습니다",
-  "lines": [
-   [
-    "설화수",
-    "2곳"
-   ],
-   [
-    "라네즈 (Laneige)",
-    "1곳"
-   ],
-   [
-    "CeraVe",
-    "1곳"
-   ]
-  ],
-  "no": "GR-1220-07CA-0984",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
+  "sub1": "AI 6곳의 답변 6개 중 4개가 되물었습니다",
+  "sub2": "많이 묻는 것: 피부 타입 3 · 예산 3 · 피부 고민 2",
+  "stamp": "4/6",
   "url": "/q/beauty-skincare-best-general-6"
  },
  "q/beauty-cleansing-best-general-5": {
   "out": "q-beauty-cleansing-best-general-5",
-  "kind": "question",
-  "kicker": "질문 영수증 · 클렌징 · 측정 주 2026-12-20(일)",
+  "kicker": "질문 면접 · 클렌징 · 측정 주 2026-12-20(일)",
   "title": "“클렌징 제품 인기 있는 브랜드 추천해 줘”",
-  "sub1": "같은 질문인데 AI 6곳 중 5곳이 다른 1등을 꼽았습니다",
-  "sub2": "네이버 AI탭이 가져온 근거 10건 모두 product.shopping.naver.com 하나였습니다",
-  "lines": [
-   [
-    "비플레인",
-    "2곳"
-   ],
-   [
-    "라운드랩",
-    "1곳"
-   ],
-   [
-    "센카",
-    "1곳"
-   ]
-  ],
-  "no": "GR-1220-D761-8B55",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
+  "sub1": "AI 6곳의 답변 6개 중 2개가 되물었습니다",
+  "sub2": "많이 묻는 것: 피부 타입 2 · 용도·상황 2 · 예산 1",
+  "stamp": "2/6",
   "url": "/q/beauty-cleansing-best-general-5"
  },
  "q/beauty-mens-best-general": {
   "out": "q-beauty-mens-best-general",
-  "kind": "question",
-  "kicker": "질문 영수증 · 남성 화장품 · 측정 주 2026-12-20(일)",
+  "kicker": "질문 면접 · 남성 화장품 · 측정 주 2026-12-20(일)",
   "title": "“남자 화장품 브랜드 순위 알려줘”",
-  "sub1": "답을 낸 AI 6곳이 6곳 모두 서로 다른 1등을 꼽았습니다",
-  "sub2": "네이버 AI탭이 가져온 근거 10건 모두 product.shopping.naver.com 하나였습니다",
-  "lines": [
-   [
-    "다슈",
-    "1곳"
-   ],
-   [
-    "아모레퍼시픽",
-    "1곳"
-   ],
-   [
-    "아이디얼포맨",
-    "1곳"
-   ]
-  ],
-  "no": "GR-1220-B454-8F08",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
+  "sub1": "AI 6곳의 답변 6개 중 2개가 되물었습니다",
+  "sub2": "많이 묻는 것: 피부 타입 2 · 예산 2 · 용도·상황 2",
+  "stamp": "2/6",
   "url": "/q/beauty-mens-best-general"
  },
  "q/beauty-derma-best-general": {
   "out": "q-beauty-derma-best-general",
-  "kind": "question",
-  "kicker": "질문 영수증 · products-beauty-derma · 측정 주 2026-12-20(일)",
+  "kicker": "질문 면접 · 더마·트러블 케어 · 측정 주 2026-12-20(일)",
   "title": "“더마 화장품 브랜드 추천해 줘”",
-  "sub1": "이 질문만큼은 AI 6곳 모두 \"Aestura\"를 1등으로 꼽았습니다",
-  "sub2": "네이버 AI탭이 가져온 근거 10건 모두 product.shopping.naver.com 하나였습니다",
-  "lines": [
-   [
-    "Aestura",
-    "6곳"
-   ]
-  ],
-  "no": "GR-1220-03BC-4509",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
+  "sub1": "AI 6곳의 답변 6개 중 5개가 되물었습니다",
+  "sub2": "많이 묻는 것: 피부 타입 5 · 피부 고민 5 · 예산 1",
+  "stamp": "5/6",
   "url": "/q/beauty-derma-best-general"
+ },
+ "ai/claude-haiku-5-5": {
+  "out": "ai-claude-haiku-5-5",
+  "kicker": "AI 면접관 · 측정 주 2026-12-20(일)",
+  "title": "Claude Haiku 5.5",
+  "sub1": "질문 8개 중 8번 되물었습니다",
+  "sub2": "주로 묻는 것: 피부 타입 7 · 예산 6 · 피부 고민 3",
+  "stamp": "8/8",
+  "url": "/ai/claude-haiku-5-5"
+ },
+ "ai/google-ai-overviews": {
+  "out": "ai-google-ai-overviews",
+  "kicker": "AI 면접관 · 측정 주 2026-12-20(일)",
+  "title": "Google AI Overviews",
+  "sub1": "질문 8개 중 6번 되물었습니다",
+  "sub2": "주로 묻는 것: 피부 타입 6 · 예산 6 · 피부 고민 5",
+  "stamp": "6/8",
+  "url": "/ai/google-ai-overviews"
+ },
+ "ai/gpt-6-luna": {
+  "out": "ai-gpt-6-luna",
+  "kicker": "AI 면접관 · 측정 주 2026-12-20(일)",
+  "title": "GPT-6 Luna",
+  "sub1": "질문 8개 중 6번 되물었습니다",
+  "sub2": "주로 묻는 것: 피부 타입 6 · 예산 3 · 피부 고민 3",
+  "stamp": "6/8",
+  "url": "/ai/gpt-6-luna"
+ },
+ "ai/naver-ai-tab": {
+  "out": "ai-naver-ai-tab",
+  "kicker": "AI 면접관 · 측정 주 2026-12-20(일)",
+  "title": "Naver AI Tab",
+  "sub1": "질문 8개 중 6번 되물었습니다",
+  "sub2": "주로 묻는 것: 피부 고민 6 · 피부 타입 5 · 연령·성별 2",
+  "stamp": "6/8",
+  "url": "/ai/naver-ai-tab"
+ },
+ "ai/gemini-3-5-flash-lite": {
+  "out": "ai-gemini-3-5-flash-lite",
+  "kicker": "AI 면접관 · 측정 주 2026-12-20(일)",
+  "title": "Gemini 3.5 Flash-Lite",
+  "sub1": "질문 8개 중 2번 되물었습니다",
+  "sub2": "주로 묻는 것: 피부 타입 2 · 피부 고민 2 · 품목·제형 1",
+  "stamp": "2/8",
+  "url": "/ai/gemini-3-5-flash-lite"
+ },
+ "ai/naver-ai-briefing": {
+  "out": "ai-naver-ai-briefing",
+  "kicker": "AI 면접관 · 측정 주 2026-12-20(일)",
+  "title": "Naver AI Briefing",
+  "sub1": "질문 8개 중 0번 되물었습니다",
+  "sub2": "되묻지 않고 표·목록으로 정리합니다",
+  "stamp": "0/8",
+  "url": "/ai/naver-ai-briefing"
  },
  "c/products-beauty-skincare": {
   "out": "c-products-beauty-skincare",
-  "kind": "category",
-  "kicker": "카테고리 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
-  "title": "스킨케어 — 이번 주 가장 많이 불린 브랜드",
-  "sub1": "전체 9위 La Roche-Posay가 Claude의 1등 — 9표",
-  "sub2": "일리윤 세라마이드 아토 집중 크림은 9표 중 6표(66.7%)를 GPT-6 한 곳이 불렀습니다",
-  "lines": [
-   [
-    "Aestura",
-    "38표 31.7%"
-   ],
-   [
-    "토리든",
-    "34표 28.3%"
-   ],
-   [
-    "라운드랩",
-    "34표 28.3%"
-   ],
-   [
-    "Dr.G",
-    "28표 23.3%"
-   ]
-  ],
-  "no": "GR-1220-D9C6-23E0",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
+  "kicker": "카테고리 · 측정 주 2026-12-20(일)",
+  "title": "스킨케어 — AI가 되묻는 것",
+  "sub1": "질문 5개 · 답변 30개 중 19개(63.3%)가 되물었습니다",
+  "sub2": "“기초 화장품 브랜드 추천해 줘” · “민감성 피부에 좋은 스킨케어 제품은?”",
+  "stamp": "19/30",
   "url": "/c/products-beauty-skincare"
  },
  "c/products-beauty-cleansing": {
   "out": "c-products-beauty-cleansing",
-  "kind": "category",
-  "kicker": "카테고리 영수증 · 클렌징 · 측정 주 2026-12-20(일)",
-  "title": "클렌징 — 이번 주 가장 많이 불린 브랜드",
-  "sub1": "전체 5위 라운드랩 1025 독도 클렌저가 Claude의 1등 — 6표",
-  "sub2": "이번 주 답변 35개가 인용한 출처 74건 — 언론사 0건, 공공기관 0건",
-  "lines": [
-   [
-    "바이오더마 센시비오 H2O",
-    "22표 15.3%"
-   ],
-   [
-    "비플레인 녹두 약산성 클렌징폼",
-    "26표 18.1%"
-   ],
-   [
-    "바닐라코 - 클린 잇 제로 클렌징 밤 (오리지널)",
-    "18표 12.5%"
-   ],
-   [
-    "비플레인",
-    "21표 14.6%"
-   ]
-  ],
-  "no": "GR-1220-64FB-3282",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
+  "kicker": "카테고리 · 측정 주 2026-12-20(일)",
+  "title": "클렌징 — AI가 되묻는 것",
+  "sub1": "질문 1개 · 답변 6개 중 2개(33.3%)가 되물었습니다",
+  "sub2": "“클렌징 제품 인기 있는 브랜드 추천해 줘”",
+  "stamp": "2/6",
   "url": "/c/products-beauty-cleansing"
  },
  "c/products-beauty-mens": {
   "out": "c-products-beauty-mens",
-  "kind": "category",
-  "kicker": "카테고리 영수증 · 남성 화장품 · 측정 주 2026-12-20(일)",
-  "title": "남성 화장품 — 이번 주 가장 많이 불린 브랜드",
-  "sub1": "전체 2위 닥터지 레드 블레미쉬 올인원 플루이드가 Gemini의 1등 — 6표",
-  "sub2": "스콧해미쉬 비브레이브 올인원 비비 에센스는 9표 중 5표(55.6%)를 네이버 AI 브리핑 한 곳이 불렀습니다",
-  "lines": [
-   [
-    "우르오스",
-    "20표 16.7%"
-   ],
-   [
-    "닥터지 레드 블레미쉬 올인원 플루이드",
-    "22표 18.3%"
-   ],
-   [
-    "아이디얼포맨",
-    "13표 10.8%"
-   ],
-   [
-    "우르오스 스킨밀크",
-    "17표 14.2%"
-   ]
-  ],
-  "no": "GR-1220-18FB-F904",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
+  "kicker": "카테고리 · 측정 주 2026-12-20(일)",
+  "title": "남성 화장품 — AI가 되묻는 것",
+  "sub1": "질문 1개 · 답변 6개 중 2개(33.3%)가 되물었습니다",
+  "sub2": "“남자 화장품 브랜드 순위 알려줘”",
+  "stamp": "2/6",
   "url": "/c/products-beauty-mens"
  },
- "b/aestura-2": {
-  "out": "b-aestura-2",
-  "kind": "brand",
-  "kicker": "브랜드 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
-  "title": "Aestura — 이번 주 AI 6곳이 부른 방식",
-  "sub1": "이번 주 스킨케어 답변 120개 중 38개에서 불렸습니다 (31.7%) — 1위",
-  "sub2": "“기초 화장품 브랜드 추천해 줘” 질문에서 AI마다 갈렸습니다 — Gemini 4/4회, 네이버 AI탭 0/4회",
-  "lines": [
-   [
-    "GPT-6",
-    "10/20회"
-   ],
-   [
-    "Gemini",
-    "8/20회"
-   ],
-   [
-    "Google AI 개요",
-    "7/20회"
-   ]
-  ],
-  "no": "GR-1220-9CB1-E9FF",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
-  "url": "/b/aestura-2"
- },
- "b/토리든": {
-  "out": "b-toriden",
-  "kind": "brand",
-  "kicker": "브랜드 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
-  "title": "토리든 — 이번 주 AI 6곳이 부른 방식",
-  "sub1": "이번 주 스킨케어 답변 120개 중 34개에서 불렸습니다 (28.3%) — 2위",
-  "sub2": "“요즘 인기 있는 화장품 브랜드 순위 알려줘” 질문에서 AI마다 갈렸습니다 — Gemini 4/4회, Claude 0/4회",
-  "lines": [
-   [
-    "Gemini",
-    "8/20회"
-   ],
-   [
-    "네이버 AI 브리핑",
-    "7/20회"
-   ],
-   [
-    "Google AI 개요",
-    "7/20회"
-   ]
-  ],
-  "no": "GR-1220-1305-B79E",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
-  "url": "/b/%ED%86%A0%EB%A6%AC%EB%93%A0"
- },
- "b/라운드랩": {
-  "out": "b-roundlab",
-  "kind": "brand",
-  "kicker": "브랜드 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
-  "title": "라운드랩 — 이번 주 AI 6곳이 부른 방식",
-  "sub1": "이번 주 스킨케어 답변 120개 중 34개에서 불렸습니다 (28.3%) — 3위",
-  "sub2": "“기초 화장품 브랜드 추천해 줘” 질문에서 AI마다 갈렸습니다 — Gemini 4/4회, 네이버 AI탭 0/4회",
-  "lines": [
-   [
-    "GPT-6",
-    "8/20회"
-   ],
-   [
-    "Gemini",
-    "8/20회"
-   ],
-   [
-    "네이버 AI 브리핑",
-    "7/20회"
-   ]
-  ],
-  "no": "GR-1220-321C-8F31",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
-  "url": "/b/%EB%9D%BC%EC%9A%B4%EB%93%9C%EB%9E%A9"
- },
- "b/dr-g": {
-  "out": "b-dr-g",
-  "kind": "brand",
-  "kicker": "브랜드 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
-  "title": "Dr.G — 이번 주 AI 6곳이 부른 방식",
-  "sub1": "이번 주 스킨케어 답변 120개 중 28개에서 불렸습니다 (23.3%) — 4위",
-  "sub2": "“더마 화장품 브랜드 추천해 줘” 질문에서 AI마다 갈렸습니다 — Claude 1/1회, GPT-6 0/1회",
-  "lines": [
-   [
-    "Claude",
-    "6/20회"
-   ],
-   [
-    "Gemini",
-    "6/20회"
-   ],
-   [
-    "네이버 AI탭",
-    "6/20회"
-   ]
-  ],
-  "no": "GR-1220-4DCB-08EC",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
-  "url": "/b/dr-g"
- },
- "b/설화수": {
-  "out": "b-seolhwasu",
-  "kind": "brand",
-  "kicker": "브랜드 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
-  "title": "설화수 — 이번 주 AI 6곳이 부른 방식",
-  "sub1": "이번 주 스킨케어 답변 120개 중 25개에서 불렸습니다 (20.8%) — 5위",
-  "sub2": "“부모님 선물로 인기 있는 브랜드 추천해 줘” 질문에서 AI마다 갈렸습니다 — Claude 4/4회, 네이버 AI탭 0/4회",
-  "lines": [
-   [
-    "Claude",
-    "6/20회"
-   ],
-   [
-    "네이버 AI탭",
-    "6/20회"
-   ],
-   [
-    "Gemini",
-    "5/20회"
-   ]
-  ],
-  "no": "GR-1220-E83F-E640",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
-  "url": "/b/%EC%84%A4%ED%99%94%EC%88%98"
- },
- "b/iope": {
-  "out": "b-iope",
-  "kind": "brand",
-  "kicker": "브랜드 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
-  "title": "IOPE — 이번 주 AI 6곳이 부른 방식",
-  "sub1": "이번 주 스킨케어 답변 120개 중 23개에서 불렸습니다 (19.2%) — 6위",
-  "sub2": "“기초 화장품 브랜드 추천해 줘” 질문에서 AI마다 갈렸습니다 — 네이버 AI탭 4/4회, Claude 0/4회",
-  "lines": [
-   [
-    "네이버 AI탭",
-    "7/20회"
-   ],
-   [
-    "Gemini",
-    "6/20회"
-   ],
-   [
-    "GPT-6",
-    "4/20회"
-   ]
-  ],
-  "no": "GR-1220-BB09-019B",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
-  "url": "/b/iope"
- },
- "b/아누아": {
-  "out": "b-anua",
-  "kind": "brand",
-  "kicker": "브랜드 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
-  "title": "아누아 — 이번 주 AI 6곳이 부른 방식",
-  "sub1": "이번 주 스킨케어 답변 120개 중 24개에서 불렸습니다 (20%) — 8위",
-  "sub2": "“요즘 인기 있는 화장품 브랜드 순위 알려줘” 질문에서 AI마다 갈렸습니다 — Google AI 개요 4/4회, Claude 0/4회",
-  "lines": [
-   [
-    "Claude",
-    "6/20회"
-   ],
-   [
-    "네이버 AI 브리핑",
-    "5/20회"
-   ],
-   [
-    "Gemini",
-    "5/20회"
-   ]
-  ],
-  "no": "GR-1220-1534-B5FF",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
-  "url": "/b/%EC%95%84%EB%88%84%EC%95%84"
- },
- "b/la-roche-posay-2": {
-  "out": "b-laroche-posay",
-  "kind": "brand",
-  "kicker": "브랜드 영수증 · 스킨케어 · 측정 주 2026-12-20(일)",
-  "title": "La Roche-Posay — 이번 주 AI 6곳이 부른 방식",
-  "sub1": "이번 주 스킨케어 답변 120개 중 19개에서 불렸습니다 (15.8%) — 9위",
-  "sub2": "“더마 화장품 브랜드 추천해 줘” 질문에서 AI마다 갈렸습니다 — Claude 1/1회, 네이버 AI 브리핑 0/1회",
-  "lines": [
-   [
-    "Claude",
-    "9/20회"
-   ],
-   [
-    "네이버 AI탭",
-    "5/20회"
-   ],
-   [
-    "네이버 AI 브리핑",
-    "3/20회"
-   ]
-  ],
-  "no": "GR-1220-96CB-12D1",
-  "week": "2026-12-20",
-  "stamp": "12.20 검증",
-  "url": "/b/la-roche-posay-2"
+ "c/products-beauty-derma": {
+  "out": "c-products-beauty-derma",
+  "kicker": "카테고리 · 측정 주 2026-12-20(일)",
+  "title": "더마·트러블 케어 — AI가 되묻는 것",
+  "sub1": "질문 1개 · 답변 6개 중 5개(83.3%)가 되물었습니다",
+  "sub2": "“더마 화장품 브랜드 추천해 줘”",
+  "stamp": "5/6",
+  "url": "/c/products-beauty-derma"
  }
 }
