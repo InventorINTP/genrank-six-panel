@@ -4,24 +4,24 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>AI 진열장 플레이북 — AI 서비스 6곳의 사각지대와 역전 순서 | GenRank.com</title>
-  <meta name="description" content="브랜드 두 곳을 넣으면 GenRank.com 데이터로 AI 서비스 6곳(ChatGPT·네이버 AI 브리핑·Claude·Gemini·구글 AI 개요·네이버 AI탭)의 진열장에서 우리 브랜드가 빠진 자리(사각지대)와 먼저 뒤집을 자리(역전 순서)를 계산합니다." />
+  <meta name="description" content="두 브랜드를 넣으면 GenRank.com API로 AI 서비스 6곳(ChatGPT·네이버 AI 브리핑·Claude·Gemini·구글 AI 개요·네이버 AI탭)의 진열장에서 우리 브랜드가 빠진 자리(사각지대)와 먼저 뒤집을 순서, 이번 주 액션 플랜을 계산합니다." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://genrank-six-panel.pages.dev/" />
   <meta name="theme-color" content="#f4f1e8" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="AI 진열장 플레이북" />
   <meta property="og:locale" content="ko_KR" />
-  <meta property="og:title" content="AI 진열장 플레이북 — AI 서비스 6곳의 사각지대와 역전 순서" />
+  <meta property="og:title" content="AI 진열장 플레이북 — AI 진열장 사각지대와 역전 순서" />
   <meta property="og:description" content="AI 진열장에서 우리 브랜드가 빠진 자리는 어디이고, 어디부터 뒤집어야 할까요? GenRank.com API 데이터로 AI 서비스 6곳별 사각지대와 역전 우선순위를 계산합니다." />
   <meta property="og:url" content="https://genrank-six-panel.pages.dev/" />
-  <meta property="og:image" content="https://genrank-six-panel.pages.dev/og.png" />
+  <meta property="og:image" content="https://genrank-six-panel.pages.dev/og/home.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="AI 진열장 플레이북 — AI 진열장에서 빠진 자리와 뒤집을 순서" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="AI 진열장 플레이북 — AI 서비스 6곳의 사각지대와 역전 순서" />
   <meta name="twitter:description" content="GenRank.com 데이터로 AI 서비스 6곳의 진열장 사각지대와 역전 우선순위를 계산합니다." />
-  <meta name="twitter:image" content="https://genrank-six-panel.pages.dev/og.png" />
+  <meta name="twitter:image" content="https://genrank-six-panel.pages.dev/og/home.png" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/styles.css" />
@@ -37,33 +37,23 @@
     <nav class="site-nav" aria-label="주요 링크">
       <a href="/c/products-beauty-skincare">스킨케어 진열장</a>
       <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>
-      <span id="modeBadge" class="badge" hidden>미리보기</span>
     </nav>
   </header>
 
-  <div id="demoBanner" class="demo-banner" role="status" hidden>
-    <strong>미리보기 모드</strong> — API 키가 연결되지 않아 2026-51 스킨케어 공개 페이지 스냅샷(일부)으로 보여드립니다. 실제 배포에서는 GenRank.com API를 실시간으로 불러옵니다.
-  </div>
-
   <main id="main" class="page">
-    <section class="hero" aria-labelledby="hero-title">
-      <p class="kicker">GenRank.com 데이터로 만든 AI 진열장 진단</p>
-      <h1 id="hero-title" class="hero-title">AI 진열장,<br /><span class="hl">우리가 빠진 자리</span>는?</h1>
+    <section class="hero hero-compact" aria-labelledby="hero-title">
+      <p class="kicker">GenRank.com 데이터 · AI 진열장 사각지대와 역전 순서</p>
+      <h1 id="hero-title" class="hero-title">AI 진열장, <span class="hl">우리가 빠진 자리</span>는?</h1>
       <p class="lede">
-        AI 답변은 브랜드의 새 진열장이 됐지만, 어느 AI 서비스가 우리를 빼먹고 있는지는 보이지 않습니다.
-        브랜드 두 곳을 넣으면 AI 서비스 6곳의 진열장을 나란히 놓고 — <strong>사각지대(우리는 0개 답변, 경쟁사는 언급)</strong>와
-        <strong>역전 우선순위(적은 비용으로 뒤집을 표면)</strong>를 계산합니다.
-      </p>
-      <p id="editionPill" class="edition-pill" role="status">
-        <span class="edition-dot" aria-hidden="true"></span>
-        <span id="editionText">이번 주 에디션 확인 중…</span>
+        AI 답변은 브랜드의 새 진열장입니다. 두 브랜드를 넣으면 AI 서비스 6곳의 진열장에서
+        <strong>우리가 빠진 자리(사각지대)</strong>와 <strong>먼저 뒤집을 순서</strong>, 그리고 이번 주에 바로 할 일을 계산합니다.
       </p>
     </section>
 
     <section class="picker" aria-labelledby="picker-heading">
       <div class="picker-head">
-        <h2 id="picker-heading">진열장 사각지대 찾기</h2>
-        <p class="picker-sub">브랜드 이름 두 글자부터 자동완성됩니다. 고르면 바로 계산합니다.</p>
+        <h2 id="picker-heading">내 브랜드로 1분 만에 바꿔 보기</h2>
+        <p class="picker-sub">브랜드 이름 두 글자부터 자동완성됩니다. 고르면 방금 그 비교로 바로 바뀝니다.</p>
       </div>
 
       <div class="slot-grid">
@@ -98,43 +88,30 @@
         <p class="category-hint">대표 카테고리는 두 브랜드가 모두 높은 순위에 오른 업종 카테고리로 자동 선택됩니다. 칩으로 바꿀 수 있어요.</p>
       </div>
 
-      <p id="pickerHint" class="picker-hint" role="status">브랜드 두 곳을 고르면 사각지대와 역전 순서를 계산합니다.</p>
+      <p id="pickerHint" class="picker-hint" role="status">브랜드 두 곳을 고르면 사각지대와 역전 순서를 다시 계산합니다.</p>
 
       <div class="examples">
-        <span class="examples-label">바로 해 보기</span>
-        <div id="exampleChips" class="chips"></div>
-      </div>
-    </section>
-
-    <section id="result" class="result" hidden aria-live="polite">
-      <div id="resultLoading" class="result-loading" hidden>
-        <div class="loading-head">
-          <span class="spinner" aria-hidden="true"></span>
-          <p id="loadingText">AI 진열장 6칸을 비교하고 있어요…</p>
+        <span class="examples-label">예시로 보기</span>
+        <div id="exampleChips" class="chips">
+          <a class="chip" href="/vs/aestura-2-vs-%ED%86%A0%EB%A6%AC%EB%93%A0">Aestura vs 토리든</a>
+          <a class="chip" href="/vs/%ED%86%A0%EB%A6%AC%EB%93%A0-vs-%EB%9D%BC%EC%9A%B4%EB%93%9C%EB%9E%A9">토리든 vs 라운드랩</a>
+          <a class="chip" href="/vs/%EC%84%A4%ED%99%94%EC%88%98-vs-iope">설화수 vs IOPE</a>
+          <a class="chip" href="/vs/dr-g-vs-%EC%9D%B4%EB%8B%88%EC%8A%A4%ED%94%84%EB%A6%AC">Dr.G vs 이니스프리</a>
         </div>
-        <div class="skeleton skeleton-line"></div>
-        <div class="skeleton skeleton-line short"></div>
-        <div class="skeleton skeleton-block"></div>
       </div>
-
-      <div id="resultError" class="result-error" hidden>
-        <p class="kicker">계산하지 못했어요</p>
-        <h2 id="errorTitle">사각지대를 계산하지 못했어요</h2>
-        <p id="errorMessage"></p>
-        <button id="retryBtn" class="btn" type="button">다시 시도</button>
-      </div>
-
-      <div id="resultContent" hidden></div>
     </section>
+
+    <section id="result" class="result" hidden aria-live="polite"></section>
 
     <section class="section home-section" aria-labelledby="flagship-heading">
       <header class="section-head">
         <span class="section-num">—</span>
-        <h2 id="flagship-heading">대표 진열장 페이지</h2>
+        <h2 id="flagship-heading">대표 진열장 페이지 — 이번 주 실제 데이터</h2>
       </header>
-      <p class="section-note">라이브 GenRank.com 데이터로 미리 계산해 둔 개별 주소입니다. 검색 노출과 공유용으로 열려 있습니다.</p>
+      <p class="section-note">GenRank.com API로 서버에서 바로 계산한 개별 주소입니다. 첫 HTML에 표·수치·원본 링크가 들어 있습니다.</p>
       <ul class="link-ledger">
         <li><span class="tag-plain">비교</span><a href="/vs/aestura-2-vs-%ED%86%A0%EB%A6%AC%EB%93%A0">Aestura vs 토리든 — 스킨케어 역전 플레이북</a></li>
+        <li><span class="tag-plain">비교</span><a href="/vs/%ED%86%A0%EB%A6%AC%EB%93%A0-vs-%EB%9D%BC%EC%9A%B4%EB%93%9C%EB%9E%A9">토리든 vs 라운드랩 — 스킨케어 역전 플레이북</a></li>
         <li><span class="tag-plain">브랜드</span><a href="/b/aestura-2">Aestura AI 진열장 사각지대</a></li>
         <li><span class="tag-plain">브랜드</span><a href="/b/%ED%86%A0%EB%A6%AC%EB%93%A0">토리든 AI 진열장 사각지대</a></li>
         <li><span class="tag-plain">카테고리</span><a href="/c/products-beauty-skincare">스킨케어 AI 진열장 사각지대 순위</a></li>
@@ -147,24 +124,11 @@
         <h2 id="how-heading">이렇게 계산합니다</h2>
       </header>
       <ol class="steps-editorial">
-        <li>
-          <strong>두 브랜드를 고르고, 대표 카테고리를 정합니다.</strong>
-          두 브랜드가 함께 순위에 오른 카테고리 중 <em>둘 다 높은 순위에 오른 업종 카테고리</em>를 먼저 고릅니다(바꿀 수 있음).
-        </li>
-        <li>
-          <strong>AI 서비스 6곳의 진열장을 나란히 놓습니다.</strong>
-          ChatGPT · 네이버 AI 브리핑 · Claude · Gemini · 구글 AI 개요 · 네이버 AI탭의 최근 4주 답변 중 각 브랜드가 불린 답변 수를 GenRank.com matrix에서 그대로 가져옵니다.
-        </li>
-        <li>
-          <strong>사각지대를 찾습니다.</strong>
-          우리 브랜드는 0개 답변인데 경쟁 브랜드는 불린 표면(완전 사각지대), 그리고 뒤지는 표면을 정리합니다.
-        </li>
-        <li>
-          <strong>역전 우선순위를 계산합니다.</strong>
-          필요한 추가 언급 수(경쟁사 언급 − 우리 언급 + 1)가 적을수록, GenRank.com AI 서비스 가중치 비중이 클수록 먼저 뒤집습니다. 경쟁사만 인용된 출처와 질문별 격차도 함께 붙입니다.
-        </li>
+        <li><strong>두 브랜드를 고르고, 대표 카테고리를 정합니다.</strong> 두 브랜드가 함께 순위에 오른 카테고리 중 <em>둘 다 높은 순위에 오른 업종 카테고리</em>를 먼저 고릅니다(바꿀 수 있음).</li>
+        <li><strong>AI 서비스 6곳의 진열장을 나란히 놓습니다.</strong> ChatGPT · 네이버 AI 브리핑 · Claude · Gemini · 구글 AI 개요 · 네이버 AI탭의 최근 4주 답변 중 각 브랜드가 불린 답변 수를 GenRank.com matrix에서 그대로 가져옵니다.</li>
+        <li><strong>사각지대를 찾습니다.</strong> 우리 브랜드는 0개 답변인데 경쟁 브랜드는 불린 표면(완전 사각지대), 그리고 뒤지는 표면을 정리합니다.</li>
+        <li><strong>역전 우선순위와 이번 주 액션을 계산합니다.</strong> 필요한 추가 언급 수(경쟁사 언급 − 우리 언급 + 1)가 적을수록, GenRank.com AI 서비스 가중치 비중이 클수록 먼저 뒤집습니다. 경쟁사만 인용된 출처와 질문별 격차도 함께 붙입니다.</li>
       </ol>
-
       <div class="notes">
         <h3>숫자를 읽는 법</h3>
         <ul>
@@ -185,8 +149,7 @@
     </p>
   </footer>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-
+  <script type="module" src="/ux.js"></script>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

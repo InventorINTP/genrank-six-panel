@@ -1,5 +1,6 @@
 /* AI 진열장 플레이북 — 브라우저 앱 (의존성 없음) */
 import { renderBattlePlaybook } from '/render.mjs';
+import { bindUx, toast } from '/ux.js';
 
 (() => {
   'use strict';
@@ -8,8 +9,7 @@ import { renderBattlePlaybook } from '/render.mjs';
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   const el = {
-    modeBadge: $('#modeBadge'),
-    demoBanner: $('#demoBanner'),
+    nav: $('.site-nav'),
     editionPill: $('#editionPill'),
     editionText: $('#editionText'),
     pickerHint: $('#pickerHint'),
@@ -17,14 +17,7 @@ import { renderBattlePlaybook } from '/render.mjs';
     categoryChips: $('#categoryChips'),
     exampleChips: $('#exampleChips'),
     result: $('#result'),
-    loading: $('#resultLoading'),
-    loadingText: $('#loadingText'),
-    error: $('#resultError'),
-    errorTitle: $('#errorTitle'),
-    errorMessage: $('#errorMessage'),
-    retryBtn: $('#retryBtn'),
     content: $('#resultContent'),
-    toast: $('#toast'),
   };
 
   const state = {
@@ -37,6 +30,66 @@ import { renderBattlePlaybook } from '/render.mjs';
     combos: { a: null, b: null },
     focusSide: null,
   };
+
+  /* ---------------- dynamic UI nodes (첫 HTML에 숨김 문구를 두지 않기 위해 JS가 만듭니다) ---------------- */
+
+  const ui = { loading: null, error: null, errorTitle: null, errorMessage: null, retryBtn: null, demoBanner: null, modeBadge: null };
+
+  function ensureResultNodes() {
+    if (!el.result) return;
+    if (!ui.loading) {
+      const box = document.createElement('div');
+      box.className = 'result-loading';
+      box.hidden = true;
+      box.innerHTML = `<div class="loading-head"><span class="spinner" aria-hidden="true"></span><p id="loadingText">AI 진열장 6칸을 비교하고 있어요…</p></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line short"></div>
+        <div class="skeleton skeleton-block"></div>`;
+      el.result.insertBefore(box, el.content || el.result.firstChild);
+      ui.loading = box;
+    }
+    if (!ui.error) {
+      const box = document.createElement('div');
+      box.className = 'result-error';
+      box.hidden = true;
+      box.innerHTML = `<p class="kicker">일시 오류</p>
+        <h2 id="errorTitle">데이터를 불러오지 못했어요</h2>
+        <p id="errorMessage"></p>
+        <button id="retryBtn" class="btn" type="button">다시 시도</button>`;
+      el.result.insertBefore(box, el.content || el.result.firstChild);
+      ui.error = box;
+      ui.errorTitle = $('#errorTitle', box);
+      ui.errorMessage = $('#errorMessage', box);
+      ui.retryBtn = $('#retryBtn', box);
+      ui.retryBtn.addEventListener('click', () => {
+        if (state.lastRun) runBattle({ category: state.lastRun.category || null });
+      });
+    }
+  }
+
+  function ensureStatusNodes() {
+    if (!ui.modeBadge && el.nav) {
+      const badge = document.createElement('span');
+      badge.id = 'modeBadge';
+      badge.className = 'badge';
+      badge.hidden = true;
+      badge.textContent = '스냅샷 모드';
+      el.nav.appendChild(badge);
+      ui.modeBadge = badge;
+    }
+    if (!ui.demoBanner) {
+      const header = $('.site-header');
+      if (header) {
+        const banner = document.createElement('div');
+        banner.id = 'demoBanner';
+        banner.className = 'demo-banner';
+        banner.setAttribute('role', 'status');
+        banner.hidden = true;
+        header.insertAdjacentElement('afterend', banner);
+        ui.demoBanner = banner;
+      }
+    }
+  }
 
   /* ---------------- utilities ---------------- */
 
@@ -51,14 +104,14 @@ import { renderBattlePlaybook } from '/render.mjs';
     return ['일', '월', '화', '수', '목', '금', '토'][date.getUTCDay()];
   }
 
-  let toastTimer = null;
-  function toast(message) {
-    el.toast.textContent = message;
-    el.toast.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      el.toast.hidden = true;
-    }, 2600);
+  function nextEditionText(weekStart) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(weekStart || ''));
+    if (!m) return '';
+    const next = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 7));
+    const iso = `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, '0')}-${String(next.getUTCDate()).padStart(2, '0')}`;
+    const startMs = Date.UTC(next.getUTCFullYear(), next.getUTCMonth(), next.getUTCDate()) - 9 * 60 * 60 * 1000;
+    const days = Math.max(0, Math.ceil((startMs - Date.now()) / 86400000));
+    return days > 0 ? `다음 에디션 ${iso}(${weekdayKo(iso)}) 00:00 KST까지 D-${days}` : `다음 에디션 ${iso}(${weekdayKo(iso)}) 00:00 KST부터 새 주차`;
   }
 
   async function fetchJson(url, { timeoutMs = 20000 } = {}) {
@@ -104,8 +157,8 @@ import { renderBattlePlaybook } from '/render.mjs';
       renderStatus();
       renderExamples();
     } catch (err) {
-      el.editionPill.classList.add('is-loading');
-      el.editionText.textContent = '이번 주 에디션 상태를 불러오지 못했어요';
+      if (el.editionPill) el.editionPill.classList.add('is-loading');
+      if (el.editionText) el.editionText.textContent = '이번 주 에디션 상태를 불러오지 못했어요';
       state.mode = 'live';
       renderExamples();
     }
@@ -113,30 +166,37 @@ import { renderBattlePlaybook } from '/render.mjs';
 
   function renderStatus() {
     const s = state.status;
-    el.editionPill.classList.remove('is-loading');
-    el.editionPill.classList.toggle('is-demo', state.mode === 'demo');
+    if (el.editionPill) el.editionPill.classList.remove('is-loading');
     if (!s) return;
 
     if (state.mode === 'demo') {
-      el.modeBadge.hidden = false;
-      el.demoBanner.hidden = false;
-      el.editionText.textContent = `미리보기 스냅샷 · 측정 주 ${s.week_start} · 방법론 v${s.methodology_version} · 출처: GenRank.com`;
+      ensureStatusNodes();
+      if (ui.modeBadge) ui.modeBadge.hidden = false;
+      if (ui.demoBanner) {
+        ui.demoBanner.hidden = false;
+        ui.demoBanner.innerHTML = `<strong>스냅샷 모드</strong> — API 키가 연결되지 않아 ${esc(s.week_start || '')} 공개 스냅샷(일부)으로 보여드립니다. 실제 배포에서는 GenRank.com API를 실시간으로 불러옵니다.`;
+      }
+      if (el.editionText) el.editionText.textContent = `스냅샷 · 측정 주 ${s.week_start} · 방법론 v${s.methodology_version} · 출처: GenRank.com`;
       return;
     }
 
-    el.modeBadge.hidden = true;
-    el.demoBanner.hidden = true;
+    if (ui.modeBadge) ui.modeBadge.hidden = true;
+    if (ui.demoBanner) ui.demoBanner.hidden = true;
     const parts = [];
     if (s.week_start) parts.push(`측정 주 ${s.week_start}(${weekdayKo(s.week_start)})`);
     if (s.runStatus) parts.push(s.runStatus === 'completed' ? '이번 주 측정 완료' : s.runStatus === 'running' ? '이번 주 측정 중' : '측정 상태 확인 필요');
+    const next = nextEditionText(s.week_start);
+    if (next) parts.push(next);
     parts.push('출처: GenRank.com');
-    el.editionText.textContent = parts.join(' · ');
+    if (el.editionText) el.editionText.textContent = parts.join(' · ');
   }
 
   /* ---------------- examples ---------------- */
 
   function renderExamples() {
+    if (!el.exampleChips) return;
     const examples = state.status?.examples || [];
+    if (!examples.length) return;
     el.exampleChips.innerHTML = examples
       .map((ex, i) => `<button class="chip" type="button" data-example="${i}">${esc(ex.label)}</button>`)
       .join('');
@@ -166,12 +226,14 @@ import { renderBattlePlaybook } from '/render.mjs';
   /* ---------------- comboboxes ---------------- */
 
   function setHint(message, isError = false) {
+    if (!el.pickerHint) return;
     el.pickerHint.textContent = message || '';
     el.pickerHint.classList.toggle('is-error', Boolean(isError));
   }
 
   function setupCombo(slot) {
     const input = $(`#input${slot.toUpperCase()}`);
+    if (!input) return;
     const list = $(`#list${slot.toUpperCase()}`);
     const combo = input.closest('.combo');
     const selectedBox = $(`[data-selected="${slot}"]`);
@@ -322,6 +384,7 @@ import { renderBattlePlaybook } from '/render.mjs';
   function selectEntity(slot, entity, { focus = false } = {}) {
     state.selections[slot] = entity;
     const input = $(`#input${slot.toUpperCase()}`);
+    if (!input) return;
     const combo = input.closest('.combo');
     const box = $(`[data-selected="${slot}"]`);
     combo.hidden = true;
@@ -343,6 +406,7 @@ import { renderBattlePlaybook } from '/render.mjs';
   function clearSelection(slot) {
     state.selections[slot] = null;
     const input = $(`#input${slot.toUpperCase()}`);
+    if (!input) return;
     const combo = input.closest('.combo');
     const box = $(`[data-selected="${slot}"]`);
     box.hidden = true;
@@ -350,7 +414,7 @@ import { renderBattlePlaybook } from '/render.mjs';
     combo.hidden = false;
     input.value = '';
     hideResult();
-    el.categoryRow.hidden = true;
+    if (el.categoryRow) el.categoryRow.hidden = true;
     setHint('브랜드 두 곳을 고르면 사각지대와 역전 순서를 계산합니다.');
     syncUrl(null);
     input.focus();
@@ -397,33 +461,40 @@ import { renderBattlePlaybook } from '/render.mjs';
   /* ---------------- result rendering ---------------- */
 
   function hideResult() {
-    el.result.hidden = true;
-    el.loading.hidden = true;
-    el.error.hidden = true;
-    el.content.hidden = true;
-    el.content.innerHTML = '';
+    if (el.result) el.result.hidden = true;
+    if (ui.loading) ui.loading.hidden = true;
+    if (ui.error) ui.error.hidden = true;
+    if (el.content) {
+      el.content.hidden = true;
+      el.content.innerHTML = '';
+    }
     state.battle = null;
   }
 
   function scrollToResult() {
+    if (!el.result) return;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.result.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }
 
   async function runBattle({ category = null } = {}) {
     const { a, b } = state.selections;
-    if (!a || !b) return;
+    if (!a || !b || !el.result) return;
 
+    ensureResultNodes();
     const seq = ++state.seq;
     const aRef = a.slug || a.id;
     const bRef = b.slug || b.id;
     state.lastRun = { aRef, bRef, category };
     el.result.hidden = false;
-    el.loading.hidden = false;
-    el.error.hidden = true;
-    el.content.hidden = true;
-    el.content.innerHTML = '';
-    el.loadingText.textContent = state.battle ? `${category || '카테고리'} 기준으로 다시 계산하고 있어요…` : 'AI 진열장 6칸을 비교하고 있어요…';
+    ui.loading.hidden = false;
+    ui.error.hidden = true;
+    if (el.content) {
+      el.content.hidden = true;
+      el.content.innerHTML = '';
+    }
+    const loadingText = $('#loadingText', ui.loading);
+    if (loadingText) loadingText.textContent = state.battle ? `${category || '카테고리'} 기준으로 다시 계산하고 있어요…` : 'AI 진열장 6칸을 비교하고 있어요…';
 
     const params = new URLSearchParams({ a: aRef, b: bRef });
     if (category) params.set('category', category);
@@ -434,22 +505,22 @@ import { renderBattlePlaybook } from '/render.mjs';
       state.battle = battle;
       syncUrl(battle);
       renderBattle(battle);
-      el.loading.hidden = true;
-      el.error.hidden = true;
-      el.content.hidden = false;
+      ui.loading.hidden = true;
+      if (ui.error) ui.error.hidden = true;
+      if (el.content) el.content.hidden = false;
       scrollToResult();
     } catch (err) {
       if (seq !== state.seq) return;
-      el.loading.hidden = true;
-      el.content.hidden = true;
-      el.error.hidden = false;
-      el.errorTitle.textContent = '사각지대를 계산하지 못했어요';
-      el.errorMessage.textContent = err.message || '잠시 후 다시 시도해 주세요.';
-      let codeLine = $('.error-code', el.error);
+      ui.loading.hidden = true;
+      if (el.content) el.content.hidden = true;
+      ui.error.hidden = false;
+      ui.errorTitle.textContent = '사각지대를 계산하지 못했어요';
+      ui.errorMessage.textContent = err.message || '잠시 후 다시 시도해 주세요.';
+      let codeLine = $('.error-code', ui.error);
       if (!codeLine) {
         codeLine = document.createElement('span');
         codeLine.className = 'error-code';
-        el.error.appendChild(codeLine);
+        ui.error.appendChild(codeLine);
       }
       codeLine.textContent = err.code ? `오류 코드: ${err.code}` : '';
       scrollToResult();
@@ -457,6 +528,7 @@ import { renderBattlePlaybook } from '/render.mjs';
   }
 
   function renderCategoryChips(battle) {
+    if (!el.categoryRow || !el.categoryChips) return;
     const options = battle.category.options || [];
     if (!options.length) {
       el.categoryRow.hidden = true;
@@ -512,6 +584,8 @@ import { renderBattlePlaybook } from '/render.mjs';
 
     const shareBtn = $('#shareBtn', el.content);
     if (shareBtn) shareBtn.addEventListener('click', () => copyShare(battle, focusSide));
+
+    bindUx(el.content);
   }
 
   async function copyShare(battle, focusSide) {
@@ -556,9 +630,6 @@ import { renderBattlePlaybook } from '/render.mjs';
   function bindEvents() {
     setupCombo('a');
     setupCombo('b');
-    el.retryBtn.addEventListener('click', () => {
-      if (state.lastRun) runBattle({ category: state.lastRun.category || null });
-    });
   }
 
   function readUrl() {
@@ -582,6 +653,7 @@ import { renderBattlePlaybook } from '/render.mjs';
       state.focusSide = me;
       await runBattle({ category });
     }
+    // URL에 브랜드가 없으면 서버가 렌더한 이번 주 기본 비교가 그대로 보입니다(JS 없이도 동일).
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

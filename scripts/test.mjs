@@ -321,7 +321,7 @@ test('SSR /vs · /b · /c 페이지: 첫 HTML에 제목·설명·og:image·표·
   assert.match(html, /<title>Aestura vs 토리든 — AI 진열장 사각지대와 역전 순서 \(스킨케어\) \| AI 진열장 플레이북<\/title>/);
   assert.match(html, /<meta name="description" content="[^"]+"/);
   assert.match(html, /<link rel="canonical" href="http:\/\/localhost\/vs\/aestura-2-vs-%ED%86%A0%EB%A6%AC%EB%93%A0"/);
-  assert.match(html, /<meta property="og:image" content="http:\/\/localhost\/og\.png"/);
+  assert.match(html, /<meta property="og:image" content="http:\/\/localhost\/og\/vs-aestura-2-vs-toriden\.png"/);
   assert.match(html, /<meta property="og:title" content="[^"]+"/);
   assert.match(html, /<h1 class="pb-title">/);
   assert.match(html, /역전 우선순위/);
@@ -343,7 +343,7 @@ test('SSR /vs · /b · /c 페이지: 첫 HTML에 제목·설명·og:image·표·
   assert.match(brandHtml, /<h1 class="pb-title">Aestura — AI 진열장 사각지대<\/h1>/);
   assert.match(brandHtml, /질문별 사각지대/);
   assert.match(brandHtml, /<link rel="canonical" href="http:\/\/localhost\/b\/aestura-2"/);
-  assert.match(brandHtml, /<meta property="og:image" content="http:\/\/localhost\/og\.png"/);
+  assert.match(brandHtml, /<meta property="og:image" content="http:\/\/localhost\/og\/b-aestura-2\.png"/);
 
   const category = await handlePageRequest(new Request('http://localhost/c/products-beauty-skincare'), env);
   assert.equal(category.status, 200);
@@ -352,6 +352,7 @@ test('SSR /vs · /b · /c 페이지: 첫 HTML에 제목·설명·og:image·표·
   assert.match(catHtml, /표면별 포화도/);
   assert.match(catHtml, /브랜드별 사각지대/);
   assert.match(catHtml, /<link rel="canonical" href="http:\/\/localhost\/c\/products-beauty-skincare"/);
+  assert.match(catHtml, /<meta property="og:image" content="http:\/\/localhost\/og\/c-products-beauty-skincare\.png"/);
 
   const nf = await handlePageRequest(new Request('http://localhost/c/no-such-category'), env);
   assert.equal(nf.status, 404);
@@ -454,6 +455,135 @@ test('SSR 라이브 경로: 가짜 fetch로 /vs · /b · /c 첫 HTML을 만든�
   }
 });
 
+test('SSR 홈(/): 첫 HTML에 이번 주 실제 비교·액션 플랜·GenRank 원본 링크가 보인다 (데모)', async () => {
+  const res = await handlePageRequest(new Request('http://localhost/'), { DEMO_MODE: '1' });
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type'), /text\/html/);
+  const html = await res.text();
+  assert.match(html, /<title>AI 진열장 플레이북 — Aestura vs 토리든 스킨케어 사각지대와 역전 순서 \| GenRank\.com<\/title>/);
+  assert.match(html, /<meta property="og:image" content="http:\/\/localhost\/og\/home\.png"/);
+  assert.match(html, /<h1 id="hero-title"/);
+  assert.match(html, /<section id="result" class="result" aria-live="polite">/);
+  assert.doesNotMatch(html, /id="result"[^>]*hidden/);
+  assert.match(html, /역전 우선순위/);
+  assert.match(html, /AI 표면별 사각지대 요약/);
+  assert.match(html, /이번 주 액션 플랜/);
+  assert.match(html, /이번 주 체크리스트/);
+  assert.match(html, /data-copy-target="brief-1-/);
+  assert.match(html, /<table class="data-table">/);
+  assert.match(html, /Aestura/);
+  assert.match(html, /https:\/\/www\.genrank\.com\/ko-kr\/c\/products-beauty-skincare/);
+  assert.match(html, /https:\/\/www\.genrank\.com\/ko-kr\/e\/aestura-2/);
+  assert.match(html, /출처: GenRank\.com/);
+  // 첫 HTML에 숨김 상태를 뜻하는 자리표시 문구가 없어야 합니다
+  assert.doesNotMatch(html, /hidden>미리보기/);
+  assert.doesNotMatch(html, /계산하지 못했어요/);
+  assert.doesNotMatch(html, /계산 중/);
+  assert.doesNotMatch(html, /확인 중/);
+  assert.doesNotMatch(html, /result-loading/);
+  assert.doesNotMatch(html, /result-error/);
+  assert.match(html, /<script type="module" src="\/ux\.js"><\/script>/);
+  assert.match(html, /<script type="module" src="\/app\.js"><\/script>/);
+});
+
+test('SSR 홈(/) 라이브 경로: 가짜 fetch로 실제 수치·질문 GenRank 링크·액션 플랜을 첫 HTML에 넣는다', async () => {
+  const meta = { api_version: 'v2', language: 'ko', scope: 'national', week_start: '2026-12-20', methodology_version: '7.2' };
+  const surfaces = [
+    { model_id: 'm1', name: 'AI One', role: 'scored', weight: 60 },
+    { model_id: 'm2', name: 'AI Two', role: 'scored', weight: 40 },
+  ];
+  const ovA = {
+    meta,
+    entity: { id: 'uuid-a', slug: 'aestura-2', name: 'Aestura', type: 'brand' },
+    categories: [{ key: 'products-beauty-skincare', name_ko: '스킨케어', name_en: 'Skincare', level: 3, total: 285, rank: 1, score: 123.4, mentions_4w: 42, questions: 5 }],
+    trend: [{ category: { key: 'products-beauty-skincare' }, points: [{ week_start: '2026-12-13', rank: 1 }, { week_start: '2026-12-20', rank: 1 }] }],
+    co_mentions: [{ id: 'uuid-b', slug: '토리든', name: '토리든', answers: 50 }],
+    sources: [{ domain: 'hwahae.co.kr', type: 'directory', answers: 29, questions: 7 }],
+    questions: [{ slug: 'q1', text: '스킨케어 추천?', inclusion_rate_4w: 0.5, mean_rank: 1, models: [{ model_id: 'm1', trials: 20, mentions: 10 }, { model_id: 'm2', trials: 20, mentions: 0 }] }],
+    regions: [],
+  };
+  const ovB = {
+    meta,
+    entity: { id: 'uuid-b', slug: '토리든', name: '토리든', type: 'brand' },
+    categories: [{ key: 'products-beauty-skincare', name_ko: '스킨케어', name_en: 'Skincare', level: 3, total: 285, rank: 2, score: 120.0, mentions_4w: 41, questions: 5 }],
+    trend: [],
+    co_mentions: [{ id: 'uuid-a', slug: 'aestura-2', name: 'Aestura', answers: 50 }],
+    sources: [{ domain: 'youtube.com', type: 'social', answers: 18, questions: 6 }],
+    questions: [{ slug: 'q1', text: '스킨케어 추천?', inclusion_rate_4w: 0.6, mean_rank: 2, models: [{ model_id: 'm1', trials: 20, mentions: 4 }, { model_id: 'm2', trials: 20, mentions: 2 }] }],
+    regions: [],
+  };
+  const matrix = {
+    meta,
+    category: { key: 'products-beauty-skincare', name_ko: '스킨케어', name_en: 'Skincare', level: 3 },
+    window: { from_week: '2026-11-29', to_week: '2026-12-20' },
+    surfaces,
+    rows: [
+      { id: 'uuid-a', slug: 'aestura-2', name: 'Aestura', rank: 1, pinned: true, cells: [{ model_id: 'm1', trials: 20, mentions: 10 }, { model_id: 'm2', trials: 20, mentions: 6 }], total: { trials: 40, mentions: 16 } },
+      { id: 'uuid-b', slug: '토리든', name: '토리든', rank: 2, pinned: true, cells: [{ model_id: 'm1', trials: 20, mentions: 10 }, { model_id: 'm2', trials: 20, mentions: 0 }], total: { trials: 40, mentions: 10 } },
+      { id: 'uuid-c', slug: 'other-brand', name: 'Other', rank: 3, cells: [{ model_id: 'm1', trials: 20, mentions: 8 }, { model_id: 'm2', trials: 20, mentions: 7 }], total: { trials: 40, mentions: 15 } },
+    ],
+  };
+  const fakeFetch = async (url) => {
+    const u = new URL(url);
+    let body;
+    if (u.pathname.endsWith('/overview')) body = u.pathname.includes('uuid-a') || u.pathname.includes('aestura-2') ? ovA : ovB;
+    else if (u.pathname.endsWith('/matrix')) body = matrix;
+    else return new Response(JSON.stringify({ error: 'not found', code: 'NOT_FOUND' }), { status: 404 });
+    return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json', etag: '"x"' } });
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = fakeFetch;
+  resetSharedClient();
+  const env = { GENRANK_API_KEY: 'grk_test_key' };
+  try {
+    const res = await handlePageRequest(new Request('https://genrank-six-panel.pages.dev/'), env);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.match(html, /<title>AI 진열장 플레이북 — Aestura vs 토리든 스킨케어 사각지대와 역전 순서 \| GenRank\.com<\/title>/);
+    assert.match(html, /<meta property="og:image" content="https:\/\/genrank-six-panel\.pages\.dev\/og\/home\.png"/);
+    assert.match(html, /측정 주 <strong>2026-12-20\(일\)<\/strong>/);
+    assert.match(html, /10 vs 10|0 vs 6/);
+    assert.match(html, /https:\/\/www\.genrank\.com\/ko-kr\/q\/q1/);
+    assert.match(html, /이번 주 액션 플랜/);
+    assert.match(html, /스킨케어 추천\?/);
+    assert.match(html, /완전 사각지대/);
+    assert.match(html, /data-save-key="aestura-2-vs-토리든:/);
+    assert.doesNotMatch(html, /계산하지 못했어요/);
+    assert.doesNotMatch(html, /hidden>미리보기/);
+    assert.doesNotMatch(html, /미리보기 스냅샷으로 보여드립니다/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    resetSharedClient();
+  }
+});
+
+test('페이지별 og:image 파일: OG_PAGES의 모든 이미지가 1200x630 PNG로 존재', async () => {
+  const { OG_PAGES } = await import('../lib/og.mjs');
+  const keys = Object.keys(OG_PAGES);
+  assert.ok(keys.length >= 10);
+  for (const [key, url] of Object.entries(OG_PAGES)) {
+    const file = path.join(ROOT, 'public', url.replace(/^\//, ''));
+    const png = await readFile(file);
+    assert.equal(png.slice(0, 8).toString('hex'), '89504e470d0a1a0a', key);
+    assert.equal(png.readUInt32BE(16), 1200, key);
+    assert.equal(png.readUInt32BE(20), 630, key);
+  }
+});
+
+test('README: 실제 API 요청 경로·예시 응답·빈 결과/오류 안내·개편 기능이 적혀 있다', async () => {
+  const readme = await readFile(path.join(ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /GET \/entities\/search\?language=ko&q=Aestura&limit=8/);
+  assert.match(readme, /GET \/entities\/aestura-2\/overview\?language=ko/);
+  assert.match(readme, /GET \/categories\/products-beauty-skincare\/matrix\?language=ko&limit=15&pin=aestura-2&pin=%ED%86%A0%EB%A6%AC%EB%93%A0/);
+  assert.match(readme, /GET \/runs\?language=ko&scope=national&weeks=1/);
+  assert.match(readme, /Authorization: Bearer \$GENRANK_API_KEY/);
+  assert.match(readme, /빈 결과 · 느린 응답 · API 오류 안내/);
+  assert.match(readme, /이번 주 액션 플랜/);
+  assert.match(readme, /다시 올 이유/);
+  assert.match(readme, /og\/\*\.png/);
+  assert.match(readme, /scripts\/test\.mjs#?.*29개|자체 점검 29개/);
+});
+
 test('SSR 폴백: API가 429면 스냅샷에 있는 페이지는 미리보기로, 없으면 404·503 안내', async () => {
   const fakeFetch = async (url) => {
     if (String(url).includes('no-such')) {
@@ -512,7 +642,7 @@ test('정적 SEO 자산: og.png(1200x630)·robots.txt·sitemap.xml·첫 화면 �
   assert.ok((sitemap.match(/<url>/g) || []).length >= 10);
 
   const index = await readFile(path.join(ROOT, 'public', 'index.html'), 'utf8');
-  assert.match(index, /property="og:image" content="https:\/\/genrank-six-panel\.pages\.dev\/og\.png"/);
+  assert.match(index, /property="og:image" content="https:\/\/genrank-six-panel\.pages\.dev\/og\/home\.png"/);
   assert.match(index, /<link rel="canonical" href="https:\/\/genrank-six-panel\.pages\.dev\/"/);
   assert.match(index, /AI 진열장 플레이북/);
   assert.match(index, /href="\/vs\/aestura-2-vs-/);

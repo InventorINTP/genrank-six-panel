@@ -1,0 +1,560 @@
+{
+ "vs/aestura-2-vs-토리든": {
+  "title": "Aestura vs 토리든 — 스킨케어 AI 진열장",
+  "sub": "Aestura 1위(125.7) vs 토리든 2위(116.2) · 표심 2:1 (동점 3)",
+  "sub2": "토리든 기준 완전 사각지대 0곳 · 역전 1순위 Gemini 3.5 Flash-Lite (+1개 답변)",
+  "shelves": [
+   [
+    "GPT-6 Luna",
+    10,
+    6
+   ],
+   [
+    "Naver AI Briefing",
+    6,
+    7
+   ],
+   [
+    "Claude Haiku 5.5",
+    5,
+    4
+   ],
+   [
+    "Gemini 3.5 Flash-Lite",
+    8,
+    8
+   ],
+   [
+    "Google AI Overviews",
+    7,
+    7
+   ],
+   [
+    "Naver AI Tab",
+    2,
+    2
+   ]
+  ],
+  "top": "b",
+  "flip": "Gemini 3.5 Flash-Lite",
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/vs/aestura-2-vs-토리든"
+ },
+ "vs/토리든-vs-라운드랩": {
+  "title": "토리든 vs 라운드랩 — 스킨케어 AI 진열장",
+  "sub": "토리든 2위(116.2) vs 라운드랩 3위(110.7) · 표심 2:1 (동점 3)",
+  "sub2": "라운드랩 기준 완전 사각지대 0곳 · 역전 1순위 Naver AI Briefing (+1개 답변)",
+  "shelves": [
+   [
+    "GPT-6 Luna",
+    6,
+    8
+   ],
+   [
+    "Naver AI Briefing",
+    7,
+    7
+   ],
+   [
+    "Claude Haiku 5.5",
+    4,
+    4
+   ],
+   [
+    "Gemini 3.5 Flash-Lite",
+    8,
+    8
+   ],
+   [
+    "Google AI Overviews",
+    7,
+    6
+   ],
+   [
+    "Naver AI Tab",
+    2,
+    1
+   ]
+  ],
+  "top": "b",
+  "flip": "Naver AI Briefing",
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/vs/토리든-vs-라운드랩"
+ },
+ "vs/설화수-vs-iope": {
+  "title": "설화수 vs IOPE — 스킨케어 AI 진열장",
+  "sub": "설화수 5위(70.5) vs IOPE 6위(63.4) · 표심 1:3 (동점 2)",
+  "sub2": "설화수 기준 완전 사각지대 0곳 · 역전 1순위 Naver AI Briefing (+1개 답변)",
+  "shelves": [
+   [
+    "GPT-6 Luna",
+    3,
+    4
+   ],
+   [
+    "Naver AI Briefing",
+    3,
+    3
+   ],
+   [
+    "Claude Haiku 5.5",
+    6,
+    1
+   ],
+   [
+    "Gemini 3.5 Flash-Lite",
+    5,
+    6
+   ],
+   [
+    "Google AI Overviews",
+    2,
+    2
+   ],
+   [
+    "Naver AI Tab",
+    6,
+    7
+   ]
+  ],
+  "top": "a",
+  "flip": "Naver AI Briefing",
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/vs/설화수-vs-iope"
+ },
+ "vs/dr-g-vs-이니스프리": {
+  "title": "Dr.G vs 이니스프리 — 스킨케어 AI 진열장",
+  "sub": "Dr.G 4위(70.6) vs 이니스프리 20위(22.7) · 표심 5:1 (동점 0)",
+  "sub2": "이니스프리 기준 완전 사각지대 5곳 · 역전 1순위 Google AI Overviews (+3개 답변)",
+  "shelves": [
+   [
+    "GPT-6 Luna",
+    4,
+    0
+   ],
+   [
+    "Naver AI Briefing",
+    4,
+    0
+   ],
+   [
+    "Claude Haiku 5.5",
+    6,
+    8
+   ],
+   [
+    "Gemini 3.5 Flash-Lite",
+    6,
+    0
+   ],
+   [
+    "Google AI Overviews",
+    2,
+    0
+   ],
+   [
+    "Naver AI Tab",
+    6,
+    0
+   ]
+  ],
+  "top": "b",
+  "flip": "Google AI Overviews",
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/vs/dr-g-vs-이니스프리"
+ },
+ "home": {
+  "kicker": "GenRank.com 데이터 · AI 진열장 사각지대와 역전 순서",
+  "title": "AI 진열장, 우리가 빠진 자리는?",
+  "sub": "Aestura 1위(125.7) vs 토리든 2위(116.2) · 표심 2:1 (동점 3)",
+  "sub2": "토리든 기준 완전 사각지대 0곳 · 역전 1순위 Gemini 3.5 Flash-Lite (+1개 답변)",
+  "shelves": [
+   [
+    "GPT-6 Luna",
+    10,
+    6
+   ],
+   [
+    "Naver AI Briefing",
+    6,
+    7
+   ],
+   [
+    "Claude Haiku 5.5",
+    5,
+    4
+   ],
+   [
+    "Gemini 3.5 Flash-Lite",
+    8,
+    8
+   ],
+   [
+    "Google AI Overviews",
+    7,
+    7
+   ],
+   [
+    "Naver AI Tab",
+    2,
+    2
+   ]
+  ],
+  "top": "b",
+  "flip": "Gemini 3.5 Flash-Lite",
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/"
+ },
+ "b/aestura-2": {
+  "title": "Aestura — 스킨케어 AI 진열장 사각지대",
+  "sub": "GenRank.com 스킨케어 1위 (전체 285개) · 점수 125.7 · 4주 언급 40개 답변",
+  "sub2": "AI 서비스 6곳 중 0곳이 완전 사각지대 · 역전 우선순위와 이번 주 액션 플랜",
+  "shelves": [
+   [
+    "GPT-6 Luna",
+    10,
+    null
+   ],
+   [
+    "Naver AI Briefing",
+    6,
+    null
+   ],
+   [
+    "Claude Haiku 5.5",
+    5,
+    null
+   ],
+   [
+    "Gemini 3.5 Flash-Lite",
+    8,
+    null
+   ],
+   [
+    "Google AI Overviews",
+    7,
+    null
+   ],
+   [
+    "Naver AI Tab",
+    2,
+    null
+   ]
+  ],
+  "top": "a",
+  "flip": null,
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/b/aestura-2"
+ },
+ "b/토리든": {
+  "title": "토리든 — 스킨케어 AI 진열장 사각지대",
+  "sub": "GenRank.com 스킨케어 2위 (전체 285개) · 점수 116.2 · 4주 언급 36개 답변",
+  "sub2": "AI 서비스 6곳 중 0곳이 완전 사각지대 · 역전 우선순위와 이번 주 액션 플랜",
+  "shelves": [
+   [
+    "GPT-6 Luna",
+    6,
+    null
+   ],
+   [
+    "Naver AI Briefing",
+    7,
+    null
+   ],
+   [
+    "Claude Haiku 5.5",
+    4,
+    null
+   ],
+   [
+    "Gemini 3.5 Flash-Lite",
+    8,
+    null
+   ],
+   [
+    "Google AI Overviews",
+    7,
+    null
+   ],
+   [
+    "Naver AI Tab",
+    2,
+    null
+   ]
+  ],
+  "top": "a",
+  "flip": null,
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/b/토리든"
+ },
+ "b/라운드랩": {
+  "title": "라운드랩 — 스킨케어 AI 진열장 사각지대",
+  "sub": "GenRank.com 스킨케어 3위 (전체 285개) · 점수 110.7 · 4주 언급 35개 답변",
+  "sub2": "AI 서비스 6곳 중 0곳이 완전 사각지대 · 역전 우선순위와 이번 주 액션 플랜",
+  "shelves": [
+   [
+    "GPT-6 Luna",
+    8,
+    null
+   ],
+   [
+    "Naver AI Briefing",
+    7,
+    null
+   ],
+   [
+    "Claude Haiku 5.5",
+    4,
+    null
+   ],
+   [
+    "Gemini 3.5 Flash-Lite",
+    8,
+    null
+   ],
+   [
+    "Google AI Overviews",
+    6,
+    null
+   ],
+   [
+    "Naver AI Tab",
+    1,
+    null
+   ]
+  ],
+  "top": "a",
+  "flip": null,
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/b/라운드랩"
+ },
+ "b/설화수": {
+  "title": "설화수 — 스킨케어 AI 진열장 사각지대",
+  "sub": "GenRank.com 스킨케어 5위 (전체 285개) · 점수 70.5 · 4주 언급 26개 답변",
+  "sub2": "AI 서비스 6곳 중 0곳이 완전 사각지대 · 역전 우선순위와 이번 주 액션 플랜",
+  "shelves": [
+   [
+    "GPT-6 Luna",
+    3,
+    null
+   ],
+   [
+    "Naver AI Briefing",
+    3,
+    null
+   ],
+   [
+    "Claude Haiku 5.5",
+    6,
+    null
+   ],
+   [
+    "Gemini 3.5 Flash-Lite",
+    5,
+    null
+   ],
+   [
+    "Google AI Overviews",
+    2,
+    null
+   ],
+   [
+    "Naver AI Tab",
+    6,
+    null
+   ]
+  ],
+  "top": "a",
+  "flip": null,
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/b/설화수"
+ },
+ "b/iope": {
+  "title": "IOPE — 스킨케어 AI 진열장 사각지대",
+  "sub": "GenRank.com 스킨케어 6위 (전체 285개) · 점수 63.4 · 4주 언급 24개 답변",
+  "sub2": "AI 서비스 6곳 중 0곳이 완전 사각지대 · 역전 우선순위와 이번 주 액션 플랜",
+  "shelves": [
+   [
+    "GPT-6 Luna",
+    4,
+    null
+   ],
+   [
+    "Naver AI Briefing",
+    3,
+    null
+   ],
+   [
+    "Claude Haiku 5.5",
+    1,
+    null
+   ],
+   [
+    "Gemini 3.5 Flash-Lite",
+    6,
+    null
+   ],
+   [
+    "Google AI Overviews",
+    2,
+    null
+   ],
+   [
+    "Naver AI Tab",
+    7,
+    null
+   ]
+  ],
+  "top": "a",
+  "flip": null,
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/b/iope"
+ },
+ "b/dr-g": {
+  "title": "Dr.G — 스킨케어 AI 진열장 사각지대",
+  "sub": "GenRank.com 스킨케어 4위 (전체 285개) · 점수 70.6 · 4주 언급 30개 답변",
+  "sub2": "AI 서비스 6곳 중 0곳이 완전 사각지대 · 역전 우선순위와 이번 주 액션 플랜",
+  "shelves": [
+   [
+    "GPT-6 Luna",
+    4,
+    null
+   ],
+   [
+    "Naver AI Briefing",
+    4,
+    null
+   ],
+   [
+    "Claude Haiku 5.5",
+    6,
+    null
+   ],
+   [
+    "Gemini 3.5 Flash-Lite",
+    6,
+    null
+   ],
+   [
+    "Google AI Overviews",
+    2,
+    null
+   ],
+   [
+    "Naver AI Tab",
+    6,
+    null
+   ]
+  ],
+  "top": "a",
+  "flip": null,
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/b/dr-g"
+ },
+ "b/이니스프리": {
+  "title": "이니스프리 — 스킨케어 AI 진열장 사각지대",
+  "sub": "GenRank.com 스킨케어 20위 (전체 285개) · 점수 22.7 · 4주 언급 10개 답변",
+  "sub2": "AI 서비스 6곳 중 5곳이 완전 사각지대 · 역전 우선순위와 이번 주 액션 플랜",
+  "shelves": [
+   [
+    "GPT-6 Luna",
+    0,
+    null
+   ],
+   [
+    "Naver AI Briefing",
+    0,
+    null
+   ],
+   [
+    "Claude Haiku 5.5",
+    8,
+    null
+   ],
+   [
+    "Gemini 3.5 Flash-Lite",
+    0,
+    null
+   ],
+   [
+    "Google AI Overviews",
+    0,
+    null
+   ],
+   [
+    "Naver AI Tab",
+    0,
+    null
+   ]
+  ],
+  "top": "a",
+  "flip": null,
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/b/이니스프리"
+ },
+ "c/products-beauty-skincare": {
+  "title": "스킨케어 AI 진열장 사각지대 순위",
+  "sub": "GenRank.com 스킨케어 상위 15개 브랜드 · 표면별 포화도와 브랜드별 완전 사각지대",
+  "sub2": "상위 5: 1위 Aestura · 2위 토리든 · 3위 라운드랩 · 4위 Dr.G · 5위 설화수",
+  "shelves": [
+   [
+    "GPT-6 Luna",
+    10,
+    6
+   ],
+   [
+    "Naver AI Briefing",
+    6,
+    7
+   ],
+   [
+    "Claude Haiku 5.5",
+    5,
+    4
+   ],
+   [
+    "Gemini 3.5 Flash-Lite",
+    8,
+    8
+   ],
+   [
+    "Google AI Overviews",
+    7,
+    7
+   ],
+   [
+    "Naver AI Tab",
+    2,
+    2
+   ]
+  ],
+  "top": "b",
+  "flip": null,
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/c/products-beauty-skincare"
+ },
+ "c/products-beauty-cleansing": {
+  "title": "클렌징 AI 진열장 사각지대 순위",
+  "sub": "GenRank.com 클렌징 상위 15개 브랜드 · 표면별 포화도와 브랜드별 완전 사각지대",
+  "sub2": "AI 서비스 6곳 표면별 포화도 · 브랜드별 완전 사각지대 표면",
+  "shelves": null,
+  "top": "b",
+  "flip": null,
+  "week": "2026-12-20",
+  "method": "7.2",
+  "path": "/c/products-beauty-cleansing"
+ }
+}
