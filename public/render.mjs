@@ -459,7 +459,11 @@ export function categoryFindings(rec) {
     const byModelSink = c.byModel
       .filter((b) => b.topDomain && b.topDomain.share !== null && b.topDomain.share >= 80 && b.topDomain.responses >= 3)
       .slice(0, 2)
-      .map((b) => `${esc(shortModel(b.name))}${josa(b.name, '은', '는')} 답변 ${b.citedAnswers}개 중 ${b.topDomain.responses}개에서 ${esc(b.topDomain.domain)}만 인용`);
+      .map((b) =>
+        b.topDomain.share === 100
+          ? `${esc(shortModel(b.name))}${josa(b.name, '은', '는')} 답변 ${b.citedAnswers}개 모두 ${esc(b.topDomain.domain)}만 인용`
+          : `${esc(shortModel(b.name))}${josa(b.name, '은', '는')} 답변 ${b.citedAnswers}개 중 ${b.topDomain.responses}개에서 가장 많이 인용한 곳이 ${esc(b.topDomain.domain)}`,
+      );
     items.push({
       title: `이번 주 답변 ${c.citedTotal}개가 인용한 출처 ${c.domainResponses}건 — 언론사 ${t.responses}건, 공공기관 ${pub.responses}건`,
       ev: `${byModelSink.length ? `${byModelSink.join(' · ')}. ` : ''}유형: ${c.types
@@ -493,7 +497,7 @@ function categoryCounterPrompt(rec) {
   const upsets = (rec.surfaceChampions || []).filter((c) => c.upset).slice(0, 2);
   const cat = rec.category.name;
   if (upsets.length) {
-    const list = upsets.map((c) => `${shortModel(c.modelName)}은 ${c.brandName}`).join(', ');
+    const list = upsets.map((c) => `${shortModel(c.modelName)}${josa(shortModel(c.modelName), '은', '는')} ${c.brandName}`).join(', ');
     return `${cat} 브랜드 추천해 줘. 그런데 AI마다 1등이 달랐어 — ${list}를 1등으로 꼽았더라. 쇼핑몰·블로그 링크 말고, 성분·임상 같은 다른 근거로 1~5위를 다시 알려 줘.`;
   }
   const top = rec.rows[0]?.name || '';
