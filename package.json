@@ -2,7 +2,7 @@
   "name": "genrank-six-panel",
   "version": "1.0.0",
   "private": true,
-  "description": "AI 진열장 플레이북 — AI 서비스 6곳의 사각지대와 역전 순서. GenRank.com API v2로 만든 AI 진열장 진단 도구",
+  "description": "AI 편향 영수증 — AI 6곳이 몰래 밀어주는 브랜드와 한 줄 반박 질문. GenRank.com API v2로 만드는 영수증",
   "type": "module",
   "engines": {
     "node": ">=18"

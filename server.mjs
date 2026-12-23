@@ -186,7 +186,7 @@ const server = http.createServer(async (req, res) => {
       await handleApi(req, res, url);
       return;
     }
-    if (url.pathname === '/' || /^\/(b|c|vs)\//.test(url.pathname)) {
+    if (url.pathname === '/' || /^\/(q|b|c)\//.test(url.pathname)) {
       await handlePage(req, res, url);
       return;
     }

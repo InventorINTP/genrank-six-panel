@@ -1,20 +1,23 @@
 /**
- * GenRank.com API 라이브 연결 점검 (12/21 API 키를 받은 뒤 실행)
+ * GenRank.com API 라이브 연결 점검
  *
  *   GENRANK_API_KEY=grk_... node scripts/live-check.mjs
  *   (또는 .env 파일에 GENRANK_API_KEY=... 를 넣고 node scripts/live-check.mjs)
  *
- * 하는 일: 실제 API를 5번 이내로 호출해
+ * 하는 일: 실제 API를 8회 이내로 호출해
  *  - 키가 동작하는지 (요청 한도 헤더 포함)
  *  - 이번 주 한국어 지수 측정 상태 (/runs)
- *  - 엔티티 검색 → overview → 카테고리 matrix → 표심 계산이 끝까지 되는지
+ *  - 질문 영수증 (/questions/{slug}/results)
+ *  - 카테고리 영수증 (matrix + citations + rankings + 지난주 rankings)
+ *  - 브랜드 영수증 (overview + matrix pin)
  * 를 확인하고 결과를 출력합니다. 키는 출력하지 않습니다.
  */
 
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createGenRankClient, pickCategoryOptions, chooseCategoryKey, buildBattle } from '../lib/genrank.mjs';
+import { createGenRankClient } from '../lib/genrank.mjs';
+import { computeBrandReceipt, computeCategoryReceipt, computeQuestionReceipt } from '../lib/receipt.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -37,55 +40,33 @@ if (!apiKey) {
 }
 
 const client = createGenRankClient({ apiKey });
-
-function log(step, message) {
-  console.log(`• ${step}: ${message}`);
-}
+const log = (step, message) => console.log(`• ${step}: ${message}`);
 
 try {
   const run = await client.latestRun();
-  log('이번 주 측정', run ? `${run.week_start} · ${run.status} · 질문 ${run.questions_completed ?? '?'}/${run.questions_total ?? '?'}` : '응답 없음');
+  log('이번 주 측정', run ? `${run.week_start} · ${run.status}` : '응답 없음');
   log('요청 한도', JSON.stringify(client.lastQuota));
 
-  const qa = process.argv[2] || 'Aestura';
-  const qb = process.argv[3] || '토리든';
+  const qSlug = process.argv[2] || 'beauty-skincare-best-general-4';
+  const raw = await client.questionResults(qSlug);
+  const qrec = computeQuestionReceipt(raw);
+  log('질문 영수증', `${qrec.receiptNo} · “${qrec.question.text}” · 1등 ${qrec.firstVotes.map((v) => `${v.name} ${v.count}곳`).join(', ')} · 인용 ${qrec.citations.total}건`);
 
-  const sa = await client.search(qa);
-  const sb = await client.search(qb);
-  const ea = (sa.entities || [])[0];
-  const eb = (sb.entities || [])[0];
-  if (!ea || !eb) throw new Error(`검색 결과 없음: ${!ea ? qa : qb}`);
-  log('검색', `${ea.name} (${ea.id}) / ${eb.name} (${eb.id})`);
+  const catKey = process.argv[3] || 'products-beauty-skincare';
+  const [matrix, citations, rankings] = await Promise.all([client.matrix(catKey, [], { limit: 15 }), client.citations(catKey, { limit: 20, urls: 2 }), client.rankings(catKey, { limit: 50 })]);
+  const prev = rankings?.previous_week ? await client.rankings(catKey, { limit: 50, week: rankings.previous_week }) : null;
+  const crec = computeCategoryReceipt({ matrix, citations, rankings, prevRankings: prev });
+  log('카테고리 영수증', `${crec.receiptNo} · ${crec.category.name} · 1위 ${crec.leaders[0]?.name}(${crec.leaders[0]?.mentions}표) · 반전 ${crec.surfaceChampions.filter((c) => c.upset).length}곳 · 편식 ${crec.monoBrands.length}곳`);
 
-  const [aOv, bOv] = await Promise.all([client.overview(ea.id), client.overview(eb.id)]);
-  log('overview', `${aOv.entity.name}: 카테고리 ${aOv.categories.length}개 / ${bOv.entity.name}: 카테고리 ${bOv.categories.length}개`);
+  const brandSlug = process.argv[4] || 'aestura-2';
+  const overview = await client.overview(brandSlug);
+  const bMatrix = await client.matrix(catKey, [overview.entity.id], { limit: 15 });
+  const brec = computeBrandReceipt({ overview, matrix: bMatrix, categoryKey: catKey });
+  log('브랜드 영수증', `${brec.receiptNo} · ${brec.entity.name} ${brec.rank}위 · ${brec.mentions}/${brec.trials}회 (${brec.share}%)`);
 
-  const { options } = pickCategoryOptions(aOv, bOv);
-  if (!options.length) throw new Error('공통 카테고리가 없습니다. 다른 두 브랜드로 시도해 보세요.');
-  const key = chooseCategoryKey(options, null);
-  log('공통 카테고리', options.map((o) => `${o.name}(${o.total}개·${o.rankA}위/${o.rankB}위)`).join(', ') + ` → 선택: ${key}`);
-
-  const matrix = await client.matrix(key, [aOv.entity.id, bOv.entity.id]);
-  log('matrix', `${matrix.surfaces.length}개 AI 서비스 · 행 ${matrix.rows.length}개 · 측정 주 ${matrix.meta?.week_start}`);
-
-  const battle = buildBattle({ aOverview: aOv, bOverview: bOv, categoryKey: key, matrix, mode: 'live' });
-  console.log('\n표심 결과:');
-  for (const s of battle.surfaces) {
-    console.log(`  - ${s.name}: ${battle.a.name} ${s.mentionsA} / ${battle.b.name} ${s.mentionsB} (답변 ${s.trials}개 중) → ${s.winner === 'tie' ? '동점' : s.winner === 'a' ? battle.a.name : battle.b.name}`);
-  }
-  console.log(`  ⇒ ${battle.tally.a} : ${battle.tally.b} (동점 ${battle.tally.tie}) · 측정 주 ${battle.meta.week_start} · 방법론 v${battle.meta.methodology_version} · 출처: GenRank.com`);
-
-  const pb = battle.playbook;
-  console.log(`\n진열장 사각지대(기본 기준: ${pb.focusName}):`);
-  console.log(`  - 완전 사각지대 ${pb.counts.blind}곳 · 뒤짐 ${pb.counts.trail}곳 · 동점 ${pb.counts.level}곳 · 둘 다 0 ${pb.counts.open}곳`);
-  if (pb.flipPriority[0]) {
-    const f = pb.flipPriority[0];
-    console.log(`  - 역전 1순위: ${f.name} (+${f.needed}개 답변, ${f.focusMentions} vs ${f.rivalMentions})`);
-  }
-  if (pb.categoryFlips[0]) console.log(`  - 역전 카테고리 1순위: ${pb.categoryFlips[0].name} (${pb.categoryFlips[0].rankGap}계단)`);
-  console.log('\n라이브 연결 정상');
+  log('마지막 한도', JSON.stringify(client.lastQuota));
+  console.log('OK — 라이브 GenRank.com API v2 응답으로 영수증 3종이 만들어졌습니다.');
 } catch (err) {
-  console.error(`\n라이브 점검 실패 [${err.code || 'ERROR'}]: ${err.message}`);
-  if (err.status) console.error(`HTTP ${err.status}${err.retryAfter ? ` · Retry-After ${err.retryAfter}s` : ''}`);
+  console.error('실패:', err?.name, err?.code || '', err?.message || err);
   process.exit(1);
 }

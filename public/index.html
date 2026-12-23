@@ -2,154 +2,54 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>AI 진열장 플레이북 — AI 서비스 6곳의 사각지대와 역전 순서 | GenRank.com</title>
-  <meta name="description" content="두 브랜드를 넣으면 GenRank.com API로 AI 서비스 6곳(ChatGPT·네이버 AI 브리핑·Claude·Gemini·구글 AI 개요·네이버 AI탭)의 진열장에서 우리 브랜드가 빠진 자리(사각지대)와 먼저 뒤집을 순서, 이번 주 액션 플랜을 계산합니다." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 편향 영수증 — AI 6곳이 몰래 밀어주는 브랜드와 한 줄 반박 질문</title>
+  <meta name="description" content="화장품을 사기 전 AI에게 묻기 전에 — GenRank.com 이번 주 데이터로 AI 6곳이 실제로 부른 브랜드, 인용한 출처, 서로 다른 답을 영수증 한 장으로 뽑아 드립니다." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://genrank-six-panel.pages.dev/" />
-  <meta name="theme-color" content="#f4f1e8" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="AI 진열장 플레이북" />
-  <meta property="og:locale" content="ko_KR" />
-  <meta property="og:title" content="AI 진열장 플레이북 — AI 진열장 사각지대와 역전 순서" />
-  <meta property="og:description" content="AI 진열장에서 우리 브랜드가 빠진 자리는 어디이고, 어디부터 뒤집어야 할까요? GenRank.com API 데이터로 AI 서비스 6곳별 사각지대와 역전 우선순위를 계산합니다." />
-  <meta property="og:url" content="https://genrank-six-panel.pages.dev/" />
   <meta property="og:image" content="https://genrank-six-panel.pages.dev/og/home.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="AI 진열장 플레이북 — AI 진열장에서 빠진 자리와 뒤집을 순서" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="AI 진열장 플레이북 — AI 서비스 6곳의 사각지대와 역전 순서" />
-  <meta name="twitter:description" content="GenRank.com 데이터로 AI 서비스 6곳의 진열장 사각지대와 역전 우선순위를 계산합니다." />
-  <meta name="twitter:image" content="https://genrank-six-panel.pages.dev/og/home.png" />
+  <meta name="theme-color" content="#0f1512" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
-
   <header class="site-header">
-    <a class="site-brand" href="/" aria-label="AI 진열장 플레이북 처음으로">
-      <span class="site-mark" aria-hidden="true">G</span>
-      <span class="site-name">AI 진열장 플레이북</span>
+    <a class="site-brand" href="/" aria-label="AI 편향 영수증 처음으로">
+      <span class="site-mark" aria-hidden="true"></span>
+      <span class="site-name">AI 편향 영수증</span>
     </a>
     <nav class="site-nav" aria-label="주요 링크">
-      <a href="/c/products-beauty-skincare">스킨케어 진열장</a>
       <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>
     </nav>
   </header>
-
   <main id="main" class="page">
-    <section class="hero hero-compact" aria-labelledby="hero-title">
-      <p class="kicker">GenRank.com 데이터 · AI 진열장 사각지대와 역전 순서</p>
-      <h1 id="hero-title" class="hero-title">AI 진열장, <span class="hl">우리가 빠진 자리</span>는?</h1>
-      <p class="lede">
-        AI 답변은 브랜드의 새 진열장입니다. 두 브랜드를 넣으면 AI 서비스 6곳의 진열장에서
-        <strong>우리가 빠진 자리(사각지대)</strong>와 <strong>먼저 뒤집을 순서</strong>, 그리고 이번 주에 바로 할 일을 계산합니다.
-      </p>
+    <section class="hero">
+      <p class="kicker">GenRank.com 데이터 · AI 편향 영수증</p>
+      <h1 class="hero-title">AI가 쓴 <mark>내 소비 영수증</mark></h1>
+      <p class="hero-lede">이 페이지는 서버 렌더(Cloudflare Pages Functions)가 켜진 곳에서 영수증과 함께 열립니다. 아래에서 질문별 영수증을 바로 볼 수 있습니다.</p>
     </section>
-
-    <section class="picker" aria-labelledby="picker-heading">
-      <div class="picker-head">
-        <h2 id="picker-heading">내 브랜드로 1분 만에 바꿔 보기</h2>
-        <p class="picker-sub">브랜드 이름 두 글자부터 자동완성됩니다. 고르면 방금 그 비교로 바로 바뀝니다.</p>
+    <section class="picker">
+      <h2 class="picker-title">질문 영수증 바로 열기</h2>
+      <div class="chips">
+        <a class="chip" href="/q/beauty-skincare-best-general-4"><span class="chip-main">기초 화장품</span><span class="chip-q">기초 화장품 브랜드 추천해 줘</span></a>
+        <a class="chip" href="/q/skincare-products-sensitive-skin-ko"><span class="chip-main">민감성 피부</span><span class="chip-q">민감성 피부에 좋은 스킨케어 제품은?</span></a>
+        <a class="chip" href="/q/skincare-products-deliver-results-budget-ko"><span class="chip-main">가성비</span><span class="chip-q">가성비 좋은 스킨케어 제품은?</span></a>
+        <a class="chip" href="/q/beauty-skincare-best-general-5"><span class="chip-main">20대 스킨케어</span><span class="chip-q">20대가 쓰기 좋은 스킨케어 브랜드 추천해 줘</span></a>
+        <a class="chip" href="/q/beauty-skincare-best-general-6"><span class="chip-main">안티에이징</span><span class="chip-q">안티에이징 스킨케어 브랜드 추천해 줘</span></a>
+        <a class="chip" href="/q/beauty-cleansing-best-general-5"><span class="chip-main">클렌징</span><span class="chip-q">클렌징 제품 인기 있는 브랜드 추천해 줘</span></a>
+        <a class="chip" href="/q/beauty-mens-best-general"><span class="chip-main">남자 화장품</span><span class="chip-q">남자 화장품 브랜드 순위 알려줘</span></a>
+        <a class="chip" href="/q/beauty-derma-best-general"><span class="chip-main">더마</span><span class="chip-q">더마 화장품 브랜드 추천해 줘</span></a>
       </div>
-
-      <div class="slot-grid">
-        <div class="slot slot-a" data-slot="a">
-          <label class="slot-label" for="inputA"><span class="dot dot-a" aria-hidden="true"></span>브랜드 A</label>
-          <div class="combo" data-combo="a">
-            <input id="inputA" class="combo-input" type="search" autocomplete="off" spellcheck="false"
-                   role="combobox" aria-expanded="false" aria-controls="listA" aria-autocomplete="list"
-                   placeholder="예: Aestura" enterkeyhint="search" maxlength="100" />
-            <ul id="listA" class="combo-list" role="listbox" aria-label="브랜드 A 검색 결과" hidden></ul>
-          </div>
-          <div class="selected" data-selected="a" hidden></div>
-        </div>
-
-        <div class="vs-badge" aria-hidden="true"><span>VS</span></div>
-
-        <div class="slot slot-b" data-slot="b">
-          <label class="slot-label" for="inputB"><span class="dot dot-b" aria-hidden="true"></span>브랜드 B</label>
-          <div class="combo" data-combo="b">
-            <input id="inputB" class="combo-input" type="search" autocomplete="off" spellcheck="false"
-                   role="combobox" aria-expanded="false" aria-controls="listB" aria-autocomplete="list"
-                   placeholder="예: 토리든" enterkeyhint="search" maxlength="100" />
-            <ul id="listB" class="combo-list" role="listbox" aria-label="브랜드 B 검색 결과" hidden></ul>
-          </div>
-          <div class="selected" data-selected="b" hidden></div>
-        </div>
-      </div>
-
-      <div id="categoryRow" class="category-row" hidden>
-        <span class="category-label">비교할 카테고리</span>
-        <div id="categoryChips" class="chips" role="group" aria-label="비교할 카테고리 선택"></div>
-        <p class="category-hint">대표 카테고리는 두 브랜드가 모두 높은 순위에 오른 업종 카테고리로 자동 선택됩니다. 칩으로 바꿀 수 있어요.</p>
-      </div>
-
-      <p id="pickerHint" class="picker-hint" role="status">브랜드 두 곳을 고르면 사각지대와 역전 순서를 다시 계산합니다.</p>
-
-      <div class="examples">
-        <span class="examples-label">예시로 보기</span>
-        <div id="exampleChips" class="chips">
-          <a class="chip" href="/vs/aestura-2-vs-%ED%86%A0%EB%A6%AC%EB%93%A0">Aestura vs 토리든</a>
-          <a class="chip" href="/vs/%ED%86%A0%EB%A6%AC%EB%93%A0-vs-%EB%9D%BC%EC%9A%B4%EB%93%9C%EB%9E%A9">토리든 vs 라운드랩</a>
-          <a class="chip" href="/vs/%EC%84%A4%ED%99%94%EC%88%98-vs-iope">설화수 vs IOPE</a>
-          <a class="chip" href="/vs/dr-g-vs-%EC%9D%B4%EB%8B%88%EC%8A%A4%ED%94%84%EB%A6%AC">Dr.G vs 이니스프리</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="result" class="result" hidden aria-live="polite"></section>
-
-    <section class="section home-section" aria-labelledby="flagship-heading">
-      <header class="section-head">
-        <span class="section-num">—</span>
-        <h2 id="flagship-heading">대표 진열장 페이지 — 이번 주 실제 데이터</h2>
-      </header>
-      <p class="section-note">GenRank.com API로 서버에서 바로 계산한 개별 주소입니다. 첫 HTML에 표·수치·원본 링크가 들어 있습니다.</p>
-      <ul class="link-ledger">
-        <li><span class="tag-plain">비교</span><a href="/vs/aestura-2-vs-%ED%86%A0%EB%A6%AC%EB%93%A0">Aestura vs 토리든 — 스킨케어 역전 플레이북</a></li>
-        <li><span class="tag-plain">비교</span><a href="/vs/%ED%86%A0%EB%A6%AC%EB%93%A0-vs-%EB%9D%BC%EC%9A%B4%EB%93%9C%EB%9E%A9">토리든 vs 라운드랩 — 스킨케어 역전 플레이북</a></li>
-        <li><span class="tag-plain">브랜드</span><a href="/b/aestura-2">Aestura AI 진열장 사각지대</a></li>
-        <li><span class="tag-plain">브랜드</span><a href="/b/%ED%86%A0%EB%A6%AC%EB%93%A0">토리든 AI 진열장 사각지대</a></li>
-        <li><span class="tag-plain">카테고리</span><a href="/c/products-beauty-skincare">스킨케어 AI 진열장 사각지대 순위</a></li>
-      </ul>
-    </section>
-
-    <section class="section home-section" aria-labelledby="how-heading">
-      <header class="section-head">
-        <span class="section-num">—</span>
-        <h2 id="how-heading">이렇게 계산합니다</h2>
-      </header>
-      <ol class="steps-editorial">
-        <li><strong>두 브랜드를 고르고, 대표 카테고리를 정합니다.</strong> 두 브랜드가 함께 순위에 오른 카테고리 중 <em>둘 다 높은 순위에 오른 업종 카테고리</em>를 먼저 고릅니다(바꿀 수 있음).</li>
-        <li><strong>AI 서비스 6곳의 진열장을 나란히 놓습니다.</strong> ChatGPT · 네이버 AI 브리핑 · Claude · Gemini · 구글 AI 개요 · 네이버 AI탭의 최근 4주 답변 중 각 브랜드가 불린 답변 수를 GenRank.com matrix에서 그대로 가져옵니다.</li>
-        <li><strong>사각지대를 찾습니다.</strong> 우리 브랜드는 0개 답변인데 경쟁 브랜드는 불린 표면(완전 사각지대), 그리고 뒤지는 표면을 정리합니다.</li>
-        <li><strong>역전 우선순위와 이번 주 액션을 계산합니다.</strong> 필요한 추가 언급 수(경쟁사 언급 − 우리 언급 + 1)가 적을수록, GenRank.com AI 서비스 가중치 비중이 클수록 먼저 뒤집습니다. 경쟁사만 인용된 출처와 질문별 격차도 함께 붙입니다.</li>
-      </ol>
-      <div class="notes">
-        <h3>숫자를 읽는 법</h3>
-        <ul>
-          <li><strong>AI 표면별 언급</strong>은 최근 4주 동안 그 카테고리 질문에 대한 AI 서비스 답변 중, 해당 브랜드 이름이 나온 답변 수입니다. 화면의 숫자는 GenRank.com API 응답 그대로입니다.</li>
-          <li><strong>필요한 추가 언급 수</strong>는 측정된 언급 수 차이로 계산한 계획용 수치입니다(경쟁사 언급 수는 그대로라고 가정). AI 순위가 이 수치만으로 바뀐다는 뜻은 아닙니다.</li>
-          <li><strong>GenRank.com 점수</strong>는 상한이 없어 같은 카테고리 안에서만 비교할 수 있습니다. AI 추천은 제품 품질이나 판매량 순위가 아니며, 표본이 작으면 한 칸 차이는 우연일 수 있습니다.</li>
-          <li>모든 수치에 <strong>측정 주</strong>와 <strong>방법론 버전</strong>, <strong>출처: GenRank.com</strong>과 원본 페이지 링크가 붙습니다.</li>
-        </ul>
+      <p class="picker-sub">카테고리 한 판으로 보기</p>
+      <div class="chips chips-cat">
+        <a class="chip chip-cat" href="/c/products-beauty-skincare"><span class="chip-main">스킨케어</span><span class="chip-q">카테고리 영수증</span></a>
+        <a class="chip chip-cat" href="/c/products-beauty-cleansing"><span class="chip-main">클렌징</span><span class="chip-q">카테고리 영수증</span></a>
+        <a class="chip chip-cat" href="/c/products-beauty-mens"><span class="chip-main">남성 화장품</span><span class="chip-q">카테고리 영수증</span></a>
       </div>
     </section>
   </main>
-
   <footer class="site-footer">
     <p class="footer-source">데이터: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> API v2 · <strong>출처: GenRank.com</strong></p>
-    <p class="fine">
-      GenRank.com 점수는 AI가 브랜드를 더 자주·더 앞에서 언급한 정도를 나타내며 제품 품질이나 판매량 순위가 아닙니다.
-      이 서비스는 GenRank.com 개발·영상 공모전 2027 참가작이며, GenRank.com의 공식 서비스가 아닙니다.
-    </p>
   </footer>
-
-  <script type="module" src="/ux.js"></script>
-  <script type="module" src="/app.js"></script>
 </body>
 </html>

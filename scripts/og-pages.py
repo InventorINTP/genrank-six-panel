@@ -2,14 +2,14 @@
 """페이지별 Open Graph 이미지(1200×630) 생성 스크립트 — 개발용 도구.
 
 필요: Python 3 + Pillow + fonttools (런타임 의존성 아님)
-  python3 scripts/og-pages.py
+  node scripts/build-og-data.mjs   # scripts/og-data.json 생성 (스냅샷 기준)
+  python3 scripts/og-pages.py      # public/og/*.png 20장 생성
 
-scripts/og-data.json(대표 페이지 14개의 제목·수치 — 2026-12-23 라이브 API 응답 기준)을 읽어
-public/og/*.png 를 만듭니다. 고정색 면과 규칙선만 쓰고 그라데이션·이모지는 쓰지 않습니다.
-기본 이미지 public/og.png 는 scripts/og-image.py 가 만듭니다.
+고정색 면 · 점선 규칙선 · 감열지 톱니 · 도장 스탬프만 씁니다(그라데이션·이모지 없음).
 """
 
 import json
+import math
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
@@ -21,42 +21,18 @@ DATA = Path(__file__).resolve().parent / "og-data.json"
 OUT_DIR = ROOT / "public" / "og"
 TMP_TTF = Path("/tmp/pretendard-for-og-pages.ttf")
 
-PAPER = (244, 241, 232)
+DESK = (15, 21, 18)
+DESK_LINE = (45, 58, 50)
+PAPER = (251, 249, 241)
+PAPER2 = (240, 236, 220)
 INK = (20, 21, 15)
-INK_2 = (59, 60, 51)
-MUTED = (102, 100, 90)
-LINE = (201, 195, 177)
-ACCENT = (176, 65, 28)
-ACCENT_SOFT = (246, 226, 216)
-GREEN = (27, 91, 68)
-GREEN_SOFT = (225, 237, 228)
-HI = (242, 204, 75)
-
-SLUGS = {
-    "home": "home",
-    "vs/aestura-2-vs-토리든": "vs-aestura-2-vs-toriden",
-    "vs/토리든-vs-라운드랩": "vs-toriden-vs-roundlab",
-    "vs/설화수-vs-iope": "vs-seolhwasu-vs-iope",
-    "vs/dr-g-vs-이니스프리": "vs-drg-vs-innisfree",
-    "b/aestura-2": "b-aestura-2",
-    "b/토리든": "b-toriden",
-    "b/라운드랩": "b-roundlab",
-    "b/설화수": "b-seolhwasu",
-    "b/iope": "b-iope",
-    "b/dr-g": "b-dr-g",
-    "b/이니스프리": "b-innisfree",
-    "c/products-beauty-skincare": "c-products-beauty-skincare",
-    "c/products-beauty-cleansing": "c-products-beauty-cleansing",
-}
-
-SHORT = {
-    "GPT-6 Luna": "GPT-6",
-    "Naver AI Briefing": "네이버 브리핑",
-    "Claude Haiku 5.5": "Claude",
-    "Gemini 3.5 Flash-Lite": "Gemini",
-    "Google AI Overviews": "Google AI 개요",
-    "Naver AI Tab": "네이버 AI탭",
-}
+INK2 = (61, 62, 52)
+MUTED = (111, 109, 96)
+SOFT = (185, 180, 159)
+RED = (191, 59, 43)
+GOLD = (200, 180, 94)
+WHITE = (246, 243, 232)
+GRAY = (198, 206, 195)
 
 
 def load_font(size: int, weight: str) -> ImageFont.FreeTypeFont:
@@ -72,95 +48,199 @@ def load_font(size: int, weight: str) -> ImageFont.FreeTypeFont:
     return font
 
 
-def text_w(draw: ImageDraw.ImageDraw, text: str, font) -> int:
+def text_w(draw, text, font) -> int:
     box = draw.textbbox((0, 0), text, font=font)
     return box[2] - box[0]
 
 
-def fit_font(draw, text, weight, size, max_width, min_size=26):
+def wrap(draw, text, font, max_w):
+    words = str(text).split()
+    lines, cur = [], ""
+    for w in words:
+        test = f"{cur} {w}" if cur else w
+        if text_w(draw, test, font) > max_w and cur:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = test
+    if cur:
+        lines.append(cur)
+    return lines or [""]
+
+
+def fit_lines(draw, text, weight, size, max_w, max_lines, min_size=24):
+    """(max_w, max_lines)에 맞는 글꼴 크기를 찾아 (font, lines) 반환."""
     while size > min_size:
-        f = load_font(size, weight)
-        if text_w(draw, text, f) <= max_width:
-            return f
+        font = load_font(size, weight)
+        lines = wrap(draw, text, font, max_w)
+        if len(lines) <= max_lines and all(text_w(draw, ln, font) <= max_w for ln in lines):
+            return font, lines
         size -= 4
-    return load_font(min_size, weight)
+    font = load_font(min_size, weight)
+    return font, wrap(draw, text, font, max_w)[:max_lines]
+
+
+def zigzag_polygon(x0, y0, x1, y1, step=14, tooth=9):
+    """위·아래가 톱니인 영수증 종이 다각형."""
+    pts = []
+    x = x0
+    up = True
+    while x <= x1:
+        pts.append((x, y0 - (tooth if up else 0)))
+        up = not up
+        x += step
+    pts.append((x1, y0))
+    x = x1
+    up = True
+    while x >= x0:
+        pts.append((x, y1 + (tooth if up else 0)))
+        up = not up
+        x -= step
+    pts.append((x0, y1))
+    return pts
+
+
+def draw_stamp(img, text, cx, cy, angle=-8):
+    """빨간 도장 스탬프 (회전)."""
+    font = load_font(20, "Bold")
+    tw = int(text_w(ImageDraw.Draw(img), text, font)) + 22
+    th = 36
+    stamp = Image.new("RGBA", (tw + 8, th + 8), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(stamp)
+    sd.rectangle([4, 4, tw + 3, th + 3], outline=RED + (235,), width=3)
+    sd.text((tw / 2 + 4, th / 2 + 4), text, font=font, fill=RED + (235,), anchor="mm")
+    rot = stamp.rotate(angle, expand=True, resample=Image.BICUBIC)
+    img.paste(rot, (int(cx - rot.width / 2), int(cy - rot.height / 2)), rot)
+
+
+def draw_receipt(img, d, page):
+    """오른쪽 감열지 영수증 카드."""
+    x0, y0, x1, y1 = 752, 30, 1142, 600
+    poly = zigzag_polygon(x0, y0, x1, y1)
+    d.polygon(poly, fill=PAPER)
+
+    px = x0 + 22
+    pw = (x1 - x0) - 44
+    y = y0 + 30
+
+    d.text((px, y), "AI 편향 영수증", font=load_font(19, "ExtraBold"), fill=INK)
+    y += 40
+    d.text((px, y), f"영수증 번호  {page.get('no', '')}", font=load_font(15, "SemiBold"), fill=INK2)
+    y += 20
+    d.text((px, y), f"측정 주  {page.get('week', '')}(일)", font=load_font(15, "SemiBold"), fill=INK2)
+    y += 28
+
+    # 점선
+    def dashed(yy):
+        x = px
+        while x < px + pw:
+            d.rectangle([x, yy, min(x + 8, px + pw), yy + 2], fill=SOFT)
+            x += 15
+
+    dashed(y)
+    y += 18
+
+    head = "AI 6곳이 1등으로 꼽은 곳" if page.get("kind") in ("home", "question") else "이번 주 가장 많이 불린 곳" if page.get("kind") == "category" else "AI 서비스별 등장 횟수"
+    d.text((px, y), head, font=load_font(17, "ExtraBold"), fill=INK)
+    y += 28
+
+    for name, value in page.get("lines", [])[:4]:
+        lf = load_font(17, "Bold")
+        vf = load_font(15, "SemiBold")
+        d.text((px, y), name[:16], font=lf, fill=INK)
+        lw = text_w(d, name[:16], lf)
+        vw = text_w(d, value, vf)
+        # 점선 리더
+        sx = px + lw + 8
+        ex = x1 - 22 - vw - 8
+        xx = sx
+        while xx < ex:
+            d.rectangle([xx, y + 15, min(xx + 3, ex), y + 17], fill=SOFT)
+            xx += 8
+        d.text((x1 - 22, y), value, font=vf, fill=INK, anchor="ra")
+        y += 28
+
+    y += 4
+    dashed(y)
+    y += 18
+
+    # 아래쪽 한 줄 요약
+    sub = page.get("sub2") or ""
+    if sub:
+        sf = load_font(14, "SemiBold")
+        for ln in wrap(d, sub, sf, pw)[:3]:
+            d.text((px, y), ln, font=sf, fill=INK2)
+            y += 21
+        y += 8
+
+    # 바코드
+    by = max(y + 6, y1 - 86)
+    bx = px
+    widths = [4, 2, 6, 2, 3, 5, 2, 4, 7, 2, 3, 2, 5, 4, 2, 6, 2, 3, 7, 2, 4, 2, 3, 6, 2, 4]
+    i = 0
+    while bx < px + pw and by < y1 - 30:
+        w = widths[i % len(widths)]
+        if i % 2 == 0:
+            d.rectangle([bx, by, bx + w, by + 34], fill=INK)
+        bx += w + 2
+        i += 1
+
+    draw_stamp(img, page.get("stamp", "검증"), x1 - 62, y0 + 46, angle=-7)
 
 
 def draw_page(key: str, page: dict) -> None:
     W, H = 1200, 630
-    img = Image.new("RGB", (W, H), PAPER)
+    img = Image.new("RGB", (W, H), DESK)
     d = ImageDraw.Draw(img)
 
-    # 위쪽 규칙선 + 브랜드
-    d.rectangle([0, 0, W, 10], fill=INK)
-    d.rectangle([64, 44, 100, 80], fill=INK)
-    d.text((82, 62), "G", font=load_font(26, "Black"), fill=HI, anchor="mm")
-    d.text((116, 62), "AI 진열장 플레이북", font=load_font(24, "ExtraBold"), fill=INK, anchor="lm")
-    d.text((W - 64, 62), "genrank-six-panel.pages.dev" + page.get("path", "/"), font=load_font(17, "Medium"), fill=MUTED, anchor="rm")
+    # 왼쪽 위 브랜드
+    d.rectangle([64, 44, 84, 68], fill=PAPER)
+    d.text((96, 56), "AI 편향 영수증", font=load_font(22, "ExtraBold"), fill=WHITE, anchor="lm")
 
-    # 종류 표시
-    kind = "비교 플레이북" if key.startswith("vs/") else "브랜드 사각지대" if key.startswith("b/") else "카테고리 순위" if key.startswith("c/") else "이번 주 비교"
-    kicker = page.get("kicker") or f"GenRank.com 데이터 · {kind}"
-    d.text((64, 104), kicker, font=load_font(20, "Bold"), fill=ACCENT)
+    # 키커
+    d.text((64, 104), page.get("kicker", "GenRank.com 데이터"), font=load_font(18, "Bold"), fill=GOLD)
 
-    # 제목
-    title = page["title"]
-    tf = fit_font(d, title, "Black", 62, W - 128)
-    d.text((64, 134), title, font=tf, fill=INK)
+    # 제목 (최대 3줄)
+    tf, tlines = fit_lines(d, page["title"], "Black", 58, 620, 3, min_size=34)
+    ty = 138
+    for ln in tlines:
+        d.text((64, ty), ln, font=tf, fill=WHITE)
+        ty += int(tf.size * 1.18) + 2
 
     # 부제 2줄
-    d.text((64, 224), page["sub"], font=load_font(24, "SemiBold"), fill=INK_2)
-    sub2 = page.get("sub2", "")
-    d.text((64, 260), sub2[:70], font=load_font(22, "SemiBold"), fill=INK)
+    if page.get("sub1"):
+        sf, slines = fit_lines(d, page["sub1"], "Bold", 24, 620, 2, min_size=18)
+        ty += 10
+        for ln in slines:
+            d.text((64, ty), ln, font=sf, fill=GRAY)
+            ty += int(sf.size * 1.36)
+    if page.get("sub2"):
+        s2f, s2lines = fit_lines(d, page["sub2"], "Medium", 20, 620, 2, min_size=16)
+        ty += 8
+        for ln in s2lines:
+            d.text((64, ty), ln, font=s2f, fill=(150, 164, 152))
+            ty += int(s2f.size * 1.4)
 
-    # 6칸 진열대 — AI 서비스별 언급 수 (비교: A/B 두 막대, 브랜드: 한 막대)
-    shelves = page.get("shelves")
-    y0 = 322
-    if shelves:
-        cw, gap = 160, 18
-        x0 = 64
-        label = load_font(17, "Bold")
-        num = load_font(19, "ExtraBold")
-        flip = page.get("flip")
-        for i, (name, a, b) in enumerate(shelves[:6]):
-            x = x0 + i * (cw + gap)
-            hot = flip and (name == flip or SHORT.get(name) == SHORT.get(flip)) and key in ("home",) or (flip and name == flip)
-            d.text((x, y0), SHORT.get(name, name), font=label, fill=ACCENT if hot else INK_2)
-            top = y0 + 30
-            if b is None:
-                val = a or 0
-                d.rectangle([x, top, x + cw, top + 128], fill=ACCENT_SOFT if val == 0 else PAPER, outline=ACCENT if hot else LINE, width=4 if hot else 2)
-                d.text((x + 12, top + 12), f"{val}" if val else "0", font=num, fill=ACCENT if val == 0 else INK)
-                d.rectangle([x + 12, top + 96, x + 12 + int(max(0, min(1, val / 20)) * (cw - 24)), top + 114], fill=GREEN if val else ACCENT)
-            else:
-                d.rectangle([x, top, x + cw, top + 128], fill=PAPER, outline=ACCENT if hot else LINE, width=4 if hot else 2)
-                d.text((x + 10, top + 10), f"A {a}", font=num, fill=GREEN)
-                d.text((x + 10, top + 40), f"B {b}", font=num, fill=ACCENT)
-                d.rectangle([x + 10, top + 82, x + 10 + int(max(0, min(1, a / 20)) * (cw - 20)), top + 96], fill=GREEN)
-                d.rectangle([x + 10, top + 100, x + 10 + int(max(0, min(1, b / 20)) * (cw - 20)), top + 114], fill=ACCENT)
-    else:
-        d.rectangle([64, y0, W - 64, y0 + 90], fill=PAPER, outline=LINE)
-        d.text((84, y0 + 28), "표면별 포화도 · 브랜드별 완전 사각지대 표면", font=load_font(24, "SemiBold"), fill=INK_2)
+    # 바닥: 출처 + 주소
+    d.rectangle([64, 566, 680, 567], fill=DESK_LINE)
+    d.text((64, 582), "출처: GenRank.com", font=load_font(18, "Bold"), fill=WHITE)
+    d.text((252, 582), f"genrank-six-panel.pages.dev{page.get('url', '/')}", font=load_font(17, "Medium"), fill=(141, 154, 144))
 
-    # 아래 규칙선 + 출처·측정 주
-    d.rectangle([64, 556, W - 64, 557], fill=LINE)
-    foot = load_font(19, "Bold")
-    small = load_font(18, "Medium")
-    d.text((64, 578), "출처: GenRank.com", font=foot, fill=INK)
-    d.text((240, 578), f"측정 주 {page.get('week', '')} · 방법론 v{page.get('method', '')}", font=small, fill=MUTED)
-    d.text((W - 64, 578), "AI 서비스 6곳 진열장의 사각지대와 역전 액션", font=small, fill=MUTED, anchor="ra")
+    draw_receipt(img, d, page)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out = OUT_DIR / f"{SLUGS[key]}.png"
+    out = OUT_DIR / f"{page['out']}.png"
     img.save(out, format="PNG", optimize=True)
     print(f"saved {out.relative_to(ROOT)} ({out.stat().st_size:,} bytes)")
 
 
 def main() -> None:
     data = json.loads(DATA.read_text(encoding="utf-8"))
+    # 지난 버전에서 만든 og 이미지는 지웁니다(목록 기준으로 다시 그림).
+    if OUT_DIR.exists():
+        for old in OUT_DIR.glob("*.png"):
+            old.unlink()
     for key, page in data.items():
-        if key not in SLUGS:
-            raise SystemExit(f"SLUGS에 없는 페이지: {key}")
         draw_page(key, page)
     print(f"done: {len(data)} pages")
 
