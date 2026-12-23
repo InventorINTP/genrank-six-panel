@@ -22,6 +22,7 @@
 | ![질문 영수증](docs/screenshots/03-question-receipt-desktop.png) | ![카테고리 영수증](docs/screenshots/04-category-receipt-mobile.png) |
 
 > 위 4장은 2026-12-23 라이브 배포(`genrank-six-panel.pages.dev`)의 실제 화면을 Chromium(1280×900 · 390×844)으로 찍은 것입니다.
+> 스크롤 전체 길이 화면: [질문 영수증 모바일 전체](docs/screenshots/05-question-receipt-mobile-full.png) · [카테고리 영수증 데스크톱 전체](docs/screenshots/06-category-receipt-desktop-full.png)
 
 ## 쓰는 순간 — 누가, 언제, 무엇을 하려고 여는가
 
