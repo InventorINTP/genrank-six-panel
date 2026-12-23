@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * AI 면접표 — 자체 점검 (의존성 없음)
+ * AI 스무고개 — 자체 점검 (의존성 없음)
  *
  *   node scripts/test.mjs
  *
@@ -30,7 +30,13 @@ import {
   weekLabel,
   nextEditionInfo,
   genrankQuestionUrl,
+  genrankCategoryUrl,
+  headlineHook,
+  topTopicGap,
+  PRESETS,
+  SHEET_FIELDS,
 } from '../lib/interview.mjs';
+import { encodeCardQuery, cardHref } from '../public/card.mjs';
 import { SNAPSHOT_WEEK, SNAPSHOT_QUESTIONS } from '../lib/snapshot.mjs';
 import {
   MemoryCache,
@@ -42,7 +48,7 @@ import {
   getAllAnalyses,
   handleApiRequest,
 } from '../lib/genrank.mjs';
-import { handlePageRequest } from '../lib/pages.mjs';
+import { handlePageRequest, parseCardAnswers } from '../lib/pages.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -170,7 +176,7 @@ await test('analyzeQuestion: 모델 이름·가중치·인용 없이 답변만 �
 });
 
 /* ------------------------------------------------------------------ */
-console.log('\n[3] 면접표 → 완성된 질문');
+console.log('\n[3] 스무고개 → 완성된 질문');
 /* ------------------------------------------------------------------ */
 
 await test('완성된 질문 (모두 채움)', () => {
@@ -489,13 +495,16 @@ console.log('\n[7] SSR 페이지 첫 HTML');
 
 const origin = 'https://example.test';
 
-await test('홈: 200 · 면접표 · 수치 · 질문 8개 · AI 6곳 · GenRank.com 출처', async () => {
+await test('홈: 200 · AI 스무고개 첫 화면 · 훅 · 수치 · 질문 8개 · AI 6곳 · GenRank.com 출처', async () => {
   const res = await handlePageRequest(req('/'), demoEnv);
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('content-type'), 'text/html; charset=utf-8');
   const html = await res.text();
-  assert.ok(html.includes('<h1 class="hero-title">'));
-  assert.ok(html.includes('먼저 면접을 봅니다'));
+  assert.ok(html.includes('<h1 class="hero-title">AI <mark>스무고개</mark></h1>'));
+  assert.ok(html.includes('화장품 추천 전, AI가 먼저 묻는 질문부터 답해 둡니다'));
+  assert.ok(html.includes('Claude는 8번 다 되물었고, 네이버 AI 브리핑은 0번 되물었습니다'));
+  assert.ok(html.includes('올리브영 가기 전'));
+  assert.ok(html.includes('10초 전'));
   assert.ok(html.includes('48개'));
   assert.ok(html.includes('28개'));
   assert.ok(html.includes('58.3%'));
@@ -506,12 +515,14 @@ await test('홈: 200 · 면접표 · 수치 · 질문 8개 · AI 6곳 · GenRank
   assert.ok(html.includes('name="budget"'));
   assert.ok(html.includes('name="products"'));
   assert.ok(html.includes('name="uses"'));
+  assert.ok(html.includes('AI 스무고개 카드'));
   assert.ok(html.includes('https://www.genrank.com/ko-kr/q/beauty-skincare-best-general-4'));
   assert.ok(html.includes('출처: GenRank.com'));
   assert.ok(html.includes('측정 주 <strong>2026-12-20(일)</strong>'));
   assert.ok(html.includes('<link rel="canonical" href="https://example.test/"'));
   assert.ok(html.includes('og:image" content="https://example.test/og/home.png'));
   assert.ok(html.includes('application/json" id="interviewData"'));
+  assert.ok(html.includes('<title>AI 스무고개 — 화장품 추천 전, AI가 먼저 묻는 질문부터 답해 둡니다</title>'));
 });
 
 await test('홈: 질문 8개의 /q/ 링크와 AI 6곳의 /ai/ 링크, 카테고리 4개 링크', async () => {
@@ -549,7 +560,7 @@ await test('/q/<slug>: 200 · 되묻은 수 · 실제 문장 · GenRank.com 원�
   assert.ok(html.includes('https://www.genrank.com/ko-kr/q/beauty-mens-best-general'));
   assert.ok(html.includes('canonical" href="https://example.test/q/beauty-mens-best-general"'));
   assert.ok(html.includes('/og/q-beauty-mens-best-general.png'));
-  assert.ok(html.includes('이 질문으로 면접표 만들기'));
+  assert.ok(html.includes('이 질문으로 스무고개 만들기'));
   assert.ok(html.includes('측정 주'));
   assert.ok(html.includes('출처: GenRank.com'));
 });
@@ -652,6 +663,304 @@ await test('스냅샷에는 브랜드 순위·언급 수가 없다 (되묻기 �
   assert.ok(text.includes('followUp'));
   assert.equal(text.includes('mentions'), false);
   assert.equal(text.includes('citations'), false);
+});
+
+
+/* ------------------------------------------------------------------ */
+console.log('\n[9] v4.1 「AI 스무고개」 — 훅 · 프리셋 · 원본 링크 · 카드 · 주간 변화');
+/* ------------------------------------------------------------------ */
+
+await test('한 줄 훅: Claude는 8번 다 되물었고, 네이버 AI 브리핑은 0번 되물었습니다', () => {
+  assert.equal(headlineHook(summary), 'Claude는 8번 다 되물었고, 네이버 AI 브리핑은 0번 되물었습니다');
+  assert.equal(headlineHook({ models: [] }), '');
+});
+
+await test('이번 주 1위와 2위 차이: 피부 타입 26회 — 피부 고민 19회와 7회 차', () => {
+  const gap = topTopicGap(summary);
+  assert.equal(gap.first.key, 'skin_type');
+  assert.equal(gap.first.count, 26);
+  assert.equal(gap.second.key, 'concern');
+  assert.equal(gap.gap, 7);
+});
+
+await test('프리셋 3가지 — 선택지·질문이 모두 실제 값이고 완성된 질문이 나온다', () => {
+  assert.equal(PRESETS.length, 3);
+  const fieldOf = (key) => SHEET_FIELDS.find((f) => f.key === key);
+  for (const p of PRESETS) {
+    const a = p.answers;
+    assert.ok(GALLERY.some((g) => g.slug === a.questionSlug), `${p.key}: questionSlug`);
+    assert.ok(fieldOf('skinType').options.some((o) => o.value === a.skinType), `${p.key}: skinType`);
+    assert.ok(fieldOf('budget').options.some((o) => o.value === a.budget), `${p.key}: budget`);
+    for (const key of ['concerns', 'products', 'uses']) {
+      const f = fieldOf(key);
+      assert.ok(a[key].length > 0 && a[key].length <= f.max, `${p.key}: ${key} length`);
+      for (const v of a[key]) assert.ok(f.options.some((o) => o.value === v), `${p.key}: ${key} ${v}`);
+    }
+    const q = GALLERY.find((g) => g.slug === a.questionSlug);
+    assert.ok(buildPrompt({ ...a, questionText: q.text }).includes(q.text), `${p.key}: prompt`);
+  }
+  assert.deepEqual(PRESETS.map((p) => p.key), ['sensitive', 'oily', 'gift']);
+});
+
+await test('홈: 프리셋 버튼 3개 · 진행 체크칸 6개 · 카드 링크 버튼 · 내 카드 열기', async () => {
+  const html = await (await handlePageRequest(req('/'), demoEnv)).text();
+  for (let i = 0; i < 3; i += 1) assert.ok(html.includes(`data-preset="${i}"`), `preset ${i}`);
+  assert.ok(html.includes('id="sheetProgress"'));
+  assert.equal((html.match(/data-tick="/g) || []).length, 6);
+  assert.ok(html.includes('class="tick is-on"'), 'default question tick should be on');
+  assert.ok(html.includes('id="shareCard"'));
+  assert.ok(html.includes('내 스무고개 카드 링크 복사'));
+  assert.ok(html.includes('id="viewCard"'));
+  assert.ok(html.includes('class="sheet-stamp"'));
+  assert.ok(html.includes('field-check'));
+});
+
+await test('홈: 이번 주 스무고개 판 — 1위 · 지난 판 대비 · 다음 판 · GenRank.com 원본 카테고리', async () => {
+  const html = await (await handlePageRequest(req('/'), demoEnv)).text();
+  assert.ok(html.includes('id="weekly"'));
+  assert.ok(html.includes('이번 주 스무고개 판'));
+  assert.ok(html.includes('이번 주 1위'));
+  assert.ok(html.includes('지난 판 대비'));
+  assert.ok(html.includes('이번 판이 첫 기록입니다'));
+  assert.ok(html.includes('다음 판'));
+  assert.ok(html.includes('2026-12-27(일) 00:00 KST'));
+  assert.ok(html.includes('새 질문이 측정되면 다음 판에 자동으로 더해집니다'));
+  for (const c of CATEGORIES) assert.ok(html.includes(genrankCategoryUrl(c.key)), `missing genrank category ${c.key}`);
+});
+
+function genrankAnchors(html) {
+  return [...html.matchAll(/<a[^>]*data-genrank="1"[^>]*>/g)].map((m) => m[0]);
+}
+
+await test('GenRank.com 원본 링크: 모든 페이지에서 target=_blank rel=noopener 인 <a> 로 붙는다', async () => {
+  const pages = ['/', '/q/beauty-skincare-best-general-4', '/ai/claude-haiku-5-5', '/c/products-beauty-skincare'];
+  for (const p of pages) {
+    const html = await (await handlePageRequest(req(p), demoEnv)).text();
+    const anchors = genrankAnchors(html);
+    assert.ok(anchors.length >= 2, `${p}: ${anchors.length}`);
+    for (const a of anchors) {
+      assert.ok(a.includes('target="_blank"'), `${p} target`);
+      assert.ok(a.includes('rel="noopener"'), `${p} rel`);
+      assert.ok(a.includes('href="https://www.genrank.com/'), `${p} href`);
+    }
+  }
+});
+
+await test('홈: 질문 8개 행마다 GenRank.com 원본 질문 링크 · AI 6곳 행마다 GenRank.com 원본 답변 링크', async () => {
+  const html = await (await handlePageRequest(req('/'), demoEnv)).text();
+  for (const g of GALLERY) {
+    assert.ok(html.includes(`href="https://www.genrank.com/ko-kr/q/${g.slug}"`), `missing genrank q ${g.slug}`);
+  }
+  assert.equal((html.match(/>GenRank\.com 원본 질문 <span/g) || []).length >= 8, true);
+  assert.equal((html.match(/>GenRank\.com 원본 답변 <span/g) || []).length >= 6, true);
+});
+
+await test('/q/<slug>: 페이지 머리 바로 아래에 큼직한 GenRank.com 원본 버튼 + 표 옆 원문 링크', async () => {
+  const html = await (await handlePageRequest(req('/q/beauty-skincare-best-general-4'), demoEnv)).text();
+  assert.ok(html.includes('src-btn src-btn-big'));
+  assert.ok(html.includes('GenRank.com 원본 질문·AI 답변 보기'));
+  assert.ok(html.includes('GenRank.com 스킨케어 카테고리'));
+  const ctaAt = html.indexOf('class="src-cta"');
+  const topicsAt = html.indexOf('id="topicsTitle"');
+  assert.ok(ctaAt > 0 && ctaAt < topicsAt, 'src-cta must sit above the topics block');
+  assert.ok(html.includes('이 표의 원문:'));
+  assert.ok(html.includes('이 문장의 원문:'));
+  assert.ok(genrankAnchors(html).length >= 4);
+});
+
+await test('/ai/<slug>: 큼직한 GenRank.com 원본 답변 버튼 + 집계 옆 원문 링크', async () => {
+  const a = await (await handlePageRequest(req('/ai/claude-haiku-5-5'), demoEnv)).text();
+  assert.ok(a.includes('GenRank.com 원본 답변 보기'));
+  assert.ok(a.includes('src-btn-big'));
+  assert.ok(a.includes('이 집계의 원문:'));
+  assert.ok(genrankAnchors(a).length >= 5);
+  const b = await (await handlePageRequest(req('/ai/naver-ai-briefing'), demoEnv)).text();
+  assert.ok(b.includes('GenRank.com 원본 답변 보기'), 'zero-follow-up AI still links to its original answers');
+});
+
+await test('/c/<key>: 큼직한 GenRank.com 카테고리 원본 버튼 + 질문마다 원본 링크', async () => {
+  const html = await (await handlePageRequest(req('/c/products-beauty-skincare'), demoEnv)).text();
+  assert.ok(html.includes('GenRank.com 카테고리 원본 보기'));
+  assert.ok(html.includes('src-btn-big'));
+  assert.ok(html.includes('href="https://www.genrank.com/ko-kr/c/products-beauty-skincare"'));
+  assert.ok((html.match(/>GenRank\.com 원본 질문 <span/g) || []).length >= 5);
+});
+
+await test('내 스무고개 카드: 주소 인코딩 → 다시 읽으면 같은 답, 완성된 질문이 나온다', () => {
+  const answers = {
+    questionSlug: 'beauty-skincare-best-general-4',
+    skinType: '지성',
+    concerns: ['트러블·여드름', '모공·피지'],
+    budget: '3~5만 원대',
+    products: ['토너', '크림'],
+    uses: ['데일리용'],
+  };
+  const query = encodeCardQuery(answers);
+  assert.ok(query.includes('q=beauty-skincare-best-general-4'));
+  assert.equal(cardHref(answers), `/card?${query}`);
+  const parsed = parseCardAnswers(new URLSearchParams(query));
+  assert.equal(parsed.questionSlug, answers.questionSlug);
+  assert.equal(parsed.skinType, '지성');
+  assert.deepEqual(parsed.concerns, answers.concerns);
+  assert.equal(parsed.budget, answers.budget);
+  assert.deepEqual(parsed.products, answers.products);
+  assert.deepEqual(parsed.uses, answers.uses);
+  assert.ok(buildPrompt(parsed).startsWith('저는 지성 피부이고, 트러블·여드름과 모공·피지가 고민이에요.'));
+  assert.equal(cardHref({}), '/card');
+});
+
+await test('내 스무고개 카드: 모르는 값·스크립트는 버린다 (선택지 화이트리스트)', () => {
+  const params = new URLSearchParams();
+  params.set('q', '<script>alert(1)</script>');
+  params.set('skin', '<b>지성</b>');
+  params.set('concern', '홍조,없는고민,홍조');
+  params.set('budget', '100억');
+  params.set('product', '토너,우주선');
+  params.set('use', '선물용,없음');
+  const parsed = parseCardAnswers(params);
+  assert.equal(parsed.questionSlug, '');
+  assert.equal(parsed.skinType, '');
+  assert.deepEqual(parsed.concerns, ['홍조']);
+  assert.equal(parsed.budget, '');
+  assert.deepEqual(parsed.products, ['토너']);
+  assert.deepEqual(parsed.uses, ['선물용']);
+});
+
+await test('/card?…: 200 · 내 스무고개 카드 SSR · 완성된 질문 · ChatGPT/Claude 링크 · noindex', async () => {
+  const q = encodeCardQuery({
+    questionSlug: 'skincare-products-sensitive-skin-ko',
+    skinType: '민감성',
+    concerns: ['홍조'],
+    budget: '3~5만 원대',
+    products: ['세럼·앰플'],
+    uses: ['데일리용'],
+  });
+  const res = await handlePageRequest(req(`/card?${q}`), demoEnv);
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.ok(html.includes('<title>나의 스무고개 카드 | AI 스무고개</title>'));
+  assert.ok(html.includes('noindex,follow'));
+  assert.ok(html.includes('나의 스무고개 카드'));
+  assert.ok(html.includes('민감성'));
+  assert.ok(html.includes('홍조'));
+  assert.ok(html.includes('“민감성 피부에 좋은 스킨케어 제품은?”'));
+  assert.ok(html.includes('id="promptOut"'));
+  assert.ok(html.includes('저는 민감성 피부이고, 홍조가 고민이에요.'));
+  assert.ok(html.includes('https://chatgpt.com/?q='));
+  assert.ok(html.includes('https://claude.ai/new?q='));
+  assert.ok(html.includes('id="copyCardLink"'));
+  assert.ok(html.includes('href="/q/skincare-products-sensitive-skin-ko"'));
+  assert.ok(html.includes('https://www.genrank.com/ko-kr/q/skincare-products-sensitive-skin-ko'));
+  assert.ok(html.includes('/card.js'));
+  assert.ok(html.includes('6 / 6칸'));
+});
+
+await test('/card: 빈 카드도 200 안내 · 스크립트 주입은 HTML 에 남지 않는다', async () => {
+  const empty = await handlePageRequest(req('/card'), demoEnv);
+  assert.equal(empty.status, 200);
+  const emptyHtml = await empty.text();
+  assert.ok(emptyHtml.includes('아직 고른 칸이 없어요'));
+  assert.equal(emptyHtml.includes('id="promptOut"'), false);
+
+  const evil = await handlePageRequest(req(`/card?q=${encodeURIComponent('<script>alert(1)</script>')}&skin=${encodeURIComponent('"><script>x</script>')}`), demoEnv);
+  assert.equal(evil.status, 200);
+  const html = await evil.text();
+  assert.equal(html.includes('<script>alert(1)</script>'), false);
+  assert.equal(html.includes('"><script>x</script>'), false);
+});
+
+await test('라이브: 지난 판 비교 — /runs?weeks=4 로 직전 주를 찾고 week= 파라미터로 질문 8개를 다시 부른다', async () => {
+  const urls = [];
+  setFetch(async (url) => {
+    urls.push(url);
+    if (url.includes('/runs')) {
+      return new Response(JSON.stringify({ runs: [{ week_start: '2026-12-20', status: 'completed' }, { week_start: '2026-12-13', status: 'completed' }] }), { status: 200 });
+    }
+    if (url.includes('week=2026-12-13')) {
+      const slug = decodeURIComponent(url.match(/questions\/([^/]+)\/results/)[1]);
+      const raw = rawQuestion(slug);
+      raw.week_start = '2026-12-13';
+      raw.meta.week_start = '2026-12-13';
+      raw.models[0].name = 'Claude Haiku 5.5';
+      raw.responses = [
+        { model_id: 'anthropic/claude-haiku-5.5', response_text: '추천합니다.\n\n피부 타입과 예산을 알려주시면 더 좁혀서 추천해 드릴게요.' },
+        { model_id: 'anthropic/claude-haiku-5.5', response_text: '피부 타입과 예산을 알려주시면 더 좁혀서 추천해 드릴게요.' },
+      ];
+      return new Response(JSON.stringify(raw), { status: 200 });
+    }
+    throw new Error(`unexpected ${url}`);
+  });
+  try {
+    const all = await getAllAnalyses(liveEnv);
+    assert.equal(all.source, 'snapshot-current');
+    assert.ok(all.previous);
+    assert.equal(all.previous.week, '2026-12-13');
+    assert.equal(all.previous.summary.totals.answers, 16);
+    assert.equal(all.previous.summary.totals.followUps, 16);
+    assert.equal(all.previous.summary.topics[0].key, 'skin_type');
+    assert.equal(urls.filter((u) => u.includes('/runs') && u.includes('weeks=4')).length >= 1, true);
+    assert.equal(urls.filter((u) => u.includes('week=2026-12-13')).length, 8);
+
+    const html = await (await handlePageRequest(req('/'), liveEnv)).text();
+    assert.ok(html.includes('지난 판(2026-12-13(일)) 1위'));
+    assert.ok(html.includes('이번 판도 1위'));
+    assert.ok(html.includes('전체 되묻기 100% → 58.3%'));
+    assert.equal(html.includes('이번 판이 첫 기록입니다'), false);
+
+    const qHtml = await (await handlePageRequest(req('/q/beauty-skincare-best-general-4'), liveEnv)).text();
+    assert.ok(qHtml.includes('지난 판(2026-12-13(일))에는 6곳 중'));
+  } finally {
+    restoreFetch();
+  }
+});
+
+await test('라이브: 지난 주가 없으면(새 주차 첫 판) previous 는 null 이고 화면은 첫 기록 문구', async () => {
+  setFetch(async (url) => {
+    if (url.includes('/runs')) return new Response(JSON.stringify({ runs: [{ week_start: '2026-12-20', status: 'completed' }] }), { status: 200 });
+    throw new Error('no question calls expected');
+  });
+  try {
+    const all = await getAllAnalyses(liveEnv);
+    assert.equal(all.previous, null);
+  } finally {
+    restoreFetch();
+  }
+});
+
+await test('디자인: 스무고개 카드 체크칸 스타일 · 그라데이션 없음 · 이모지 없음', async () => {
+  const css = readFileSync(path.join(root, 'public/styles.css'), 'utf8');
+  assert.ok(css.includes('.field-check'));
+  assert.ok(css.includes('.tick'));
+  assert.ok(css.includes('.sheet-stamp'));
+  assert.ok(css.includes('.preset'));
+  assert.ok(css.includes('.weekly'));
+  assert.equal(css.includes('gradient('), false);
+  for (const p of ['/', '/q/beauty-mens-best-general', '/ai/naver-ai-briefing', '/c/products-beauty-derma']) {
+    const html = await (await handlePageRequest(req(p), demoEnv)).text();
+    assert.equal(/[\u{1F300}-\u{1FAFF}]/u.test(html), false, `emoji in ${p}`);
+  }
+});
+
+await test('README: AI 스무고개 · 화면 갤러리(docs/screenshots) · 내 스무고개 카드 안내', () => {
+  const readme = readFileSync(path.join(root, 'README.md'), 'utf8');
+  assert.ok(readme.includes('AI 스무고개'));
+  assert.ok(readme.includes('docs/screenshots/'));
+  assert.ok(readme.includes('/card'));
+  assert.ok(readme.includes('GenRank.com 원본'));
+});
+
+await test('docs/screenshots: 모바일(390)·데스크톱(1280) 실제 스크린샷이 커밋되어 있다', () => {
+  const dir = path.join(root, 'docs/screenshots');
+  assert.ok(existsSync(dir), 'docs/screenshots missing');
+  const files = readdirSync(dir).filter((f) => f.endsWith('.png'));
+  assert.ok(files.length >= 6, `only ${files.length} screenshots`);
+  for (const name of ['home-desktop-top.png', 'home-mobile-top.png', 'home-mobile-sheet.png', 'q-desktop-top.png', 'ai-mobile-top.png', 'card-mobile-top.png', 'weekly-desktop.png']) {
+    assert.ok(files.includes(name), `missing ${name}`);
+  }
+  for (const f of files) {
+    const buf = readFileSync(path.join(dir, f));
+    assert.equal(buf.slice(1, 4).toString(), 'PNG', f);
+  }
 });
 
 console.log(`\n결과: ${pass}개 통과 · ${fail}개 실패`);

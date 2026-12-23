@@ -4,29 +4,30 @@
  * (scripts/og-data.json)를 만듭니다.
  *
  *   node scripts/build-og-data.mjs
- *   python3 scripts/og-pages.py      # → public/og/*.png (18장)
+ *   python3 scripts/og-pages.py      # → public/og/*.png (19장)
  */
 
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SNAPSHOT_QUESTIONS, SNAPSHOT_WEEK } from '../lib/snapshot.mjs';
-import { summarizeQuestions, weekLabel } from '../lib/interview.mjs';
+import { summarizeQuestions, weekLabel, headlineHook } from '../lib/interview.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(__dirname, 'og-data.json');
 
 const summary = summarizeQuestions(SNAPSHOT_QUESTIONS, SNAPSHOT_WEEK);
 const week = summary.week || SNAPSHOT_WEEK;
+const hook = headlineHook(summary);
 const data = {};
 
 data.home = {
   out: 'home',
-  kicker: `GenRank.com 데이터 · 측정 주 ${weekLabel(week)}`,
-  title: 'AI 면접표',
-  sub1: `AI 6곳의 답변 ${summary.totals.answers}개 중 ${summary.totals.followUps}개(${summary.totals.rate}%)가 되묻었습니다`,
-  sub2: `많이 묻는 것: ${summary.topics.slice(0, 3).map((t) => `${t.label} ${t.count}`).join(' · ')}`,
-  stamp: '면접표',
+  kicker: `GenRank.com 실측 · 측정 주 ${weekLabel(week)}`,
+  title: 'AI 스무고개',
+  sub1: hook || 'AI가 먼저 묻는 질문부터 답해 둡니다',
+  sub2: `화장품 질문 ${summary.totals.questions}개 · AI 6곳 답변 ${summary.totals.answers}개 중 ${summary.totals.followUps}개(${summary.totals.rate}%)가 되물었습니다`,
+  stamp: '스무고개',
   url: '/',
 };
 

@@ -3,9 +3,9 @@
 
 필요: Python 3 + Pillow + fonttools (런타임 의존성 아님)
   node scripts/build-og-data.mjs   # scripts/og-data.json 생성 (스냅샷 기준)
-  python3 scripts/og-pages.py      # public/og/*.png 18장 생성
+  python3 scripts/og-pages.py      # public/og/*.png 19장 생성
 
-면접표(종이 서식) 느낌: 납작한 종이색 · 잉크색 실선 · 체크칸 · 도장 하나. 그라데이션·이모지 없음.
+스무고개 카드 느낌: 납작한 종이색 · 잉크색 실선 · 체크칸 · 도장 하나. 그라데이션·이모지 없음.
 """
 
 import json
@@ -88,15 +88,15 @@ def draw_page(page: dict) -> None:
     img = Image.new("RGB", (W, H), DESK)
     d = ImageDraw.Draw(img)
 
-    # 종이(면접표) 판
+    # 종이(스무고개 카드) 판
     d.rectangle([36, 30, W - 36, H - 34], fill=PAPER, outline=INK, width=3)
 
     # 위 머리띠
     d.rectangle([36, 30, W - 36, 92], fill=PAPER2, outline=INK, width=3)
-    d.rectangle([64, 46, 88, 70], fill=INK)
-    d.text((78, 58), "면", font=load_font(17, "ExtraBold"), fill=PAPER, anchor="mm")
-    d.text((100, 58), "AI 면접표", font=load_font(24, "ExtraBold"), fill=INK, anchor="lm")
-    d.text((W - 64, 58), page.get("kicker", "GenRank.com 데이터"), font=load_font(17, "SemiBold"), fill=INK2, anchor="rm")
+    d.rectangle([64, 46, 90, 72], fill=INK)
+    d.text((77, 59), "?", font=load_font(22, "Black"), fill=MARK, anchor="mm")
+    d.text((102, 58), "AI 스무고개", font=load_font(24, "ExtraBold"), fill=INK, anchor="lm")
+    d.text((W - 64, 58), page.get("kicker", "GenRank.com 실측"), font=load_font(17, "SemiBold"), fill=INK2, anchor="rm")
 
     # 왼쪽 본문
     lx = 66
@@ -122,10 +122,10 @@ def draw_page(page: dict) -> None:
             d.text((lx, ty), ln, font=s2f, fill=INK2)
             ty += int(s2f.size * 1.42)
 
-    # 오른쪽: 작은 면접표 모형 (번호 칸 + 체크칸)
+    # 오른쪽: 작은 스무고개 카드 모형 (번호 칸 + 체크칸)
     px0, py0, px1, py1 = 800, 120, W - 66, 528
     d.rectangle([px0, py0, px1, py1], fill=PAPER, outline=INK, width=2)
-    d.text((px0 + 20, py0 + 22), "면접표 6칸", font=load_font(20, "ExtraBold"), fill=INK)
+    d.text((px0 + 20, py0 + 22), "스무고개 6칸", font=load_font(20, "ExtraBold"), fill=INK)
     rows = ["어떤 질문을 하나요?", "피부 타입", "피부 고민", "예산", "품목·제형", "용도·상황"]
     ry = py0 + 66
     for i, label in enumerate(rows):
@@ -142,7 +142,7 @@ def draw_page(page: dict) -> None:
             dashed(d, px0 + 20, px1 - 20, ry - 12, color=RULE, seg=5, gap=6, h=1)
 
     # 도장 (초록)
-    stamp = page.get("stamp", "면접표")
+    stamp = page.get("stamp", "스무고개")
     st_font = load_font(24, "ExtraBold")
     tw = text_w(d, stamp, st_font) + 26
     sx1 = px1 - 18

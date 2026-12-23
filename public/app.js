@@ -1,15 +1,18 @@
 /**
- * AI 면접표 — 브라우저 쪽 동작 (의존성 없음)
+ * AI 스무고개 — 브라우저 쪽 동작 (의존성 없음)
  *
- *  - 면접표(폼)에서 고른 칸 → 완성된 질문을 실시간으로 만들고(lib 공용 public/prompt.mjs의 buildPrompt)
+ *  - 스무고개 카드(폼)에서 고른 칸 → 완성된 질문을 실시간으로 만들고(public/prompt.mjs의 buildPrompt)
  *    복사 버튼 · ChatGPT/Claude 열기 링크(?q=) · 질문 바꿀 때 '몇 곳이 물었나' 힌트를 갱신합니다.
- *  - 고른 칸은 localStorage에 저장되어 다음에 열 때 그대로 복원됩니다 (/?q=<slug>로 특정 질문을 열 수도 있음)
+ *  - 「이럴 때 바로」 프리셋 버튼 → 그 상황에 맞게 6칸을 한 번에 채웁니다.
+ *  - 「내 스무고개 카드 링크 복사」 → 고른 6칸을 담은 /card?... 주소를 만듭니다 (저장·공유용).
+ *  - 고른 칸은 localStorage에 저장되어 다음에 열 때 그대로 복원됩니다 (/?q=<slug>로 특정 질문을 열 수도 있음).
  */
 
 import { buildPrompt } from '/prompt.mjs';
+import { cardHref } from '/card.mjs';
 
 const dataEl = document.getElementById('interviewData');
-let data = { questions: [], defaultSlug: '', multi: [] };
+let data = { questions: [], defaultSlug: '', multi: [], presets: [] };
 try {
   data = { ...data, ...JSON.parse(dataEl?.textContent || '{}') };
 } catch {
@@ -25,12 +28,18 @@ function init() {
   const copyBtn = document.getElementById('copyPrompt');
   const saveBtn = document.getElementById('saveSheet');
   const resetBtn = document.getElementById('resetSheet');
+  const shareCardBtn = document.getElementById('shareCard');
+  const viewCardLink = document.getElementById('viewCard');
   const gptLink = document.getElementById('openChatGPT');
   const claudeLink = document.getElementById('openClaude');
   const noteLink = document.getElementById('promptNoteLink');
+  const progressEl = document.getElementById('sheetProgress');
+  const sheetEl = document.getElementById('sheet');
+  const ticks = [...document.querySelectorAll('#sheet .tick')];
   const EMPTY_TEXT = out ? out.textContent : '';
   const STORAGE_KEY = 'ai-interview-sheet-v1';
   const multi = Array.isArray(data.multi) ? data.multi : [];
+  const presets = Array.isArray(data.presets) ? data.presets : [];
 
   /* ---- 읽기 ---- */
 
@@ -56,6 +65,11 @@ function init() {
       products: many('products'),
       uses: many('uses'),
     };
+  }
+
+  function cssEscape(value) {
+    if (typeof CSS !== 'undefined' && CSS.escape) return CSS.escape(String(value));
+    return String(value).replace(/["\\]/g, '\\$&');
   }
 
   /* ---- 쓰기 ---- */
@@ -118,11 +132,6 @@ function init() {
     for (const v of a.uses || []) check('uses', v);
   }
 
-  function cssEscape(value) {
-    if (typeof CSS !== 'undefined' && CSS.escape) return CSS.escape(String(value));
-    return String(value).replace(/["\\]/g, '\\$&');
-  }
-
   /* ---- 다시 그리기 ---- */
 
   function render({ persist = true } = {}) {
@@ -132,12 +141,23 @@ function init() {
       out.textContent = prompt || EMPTY_TEXT;
       out.classList.toggle('is-empty', !prompt);
     }
-    const filled = [answers.skinType, answers.budget, ...answers.concerns, ...answers.products, ...answers.uses].filter(Boolean).length;
-    if (count) count.textContent = filled ? `${filled}칸 고름 · ${prompt.length}자` : '';
+    // 6칸 = 01 질문(항상 하나 고름) + 다섯 칸 (칸마다 하나로 센다)
+    const answered =
+      1 +
+      (answers.skinType ? 1 : 0) +
+      (answers.concerns.length ? 1 : 0) +
+      (answers.budget ? 1 : 0) +
+      (answers.products.length ? 1 : 0) +
+      (answers.uses.length ? 1 : 0);
+    if (count) count.textContent = prompt ? `${answered} / 6칸 · ${prompt.length}자` : '';
+    if (progressEl) progressEl.textContent = `${answered} / 6칸`;
+    ticks.forEach((t, i) => t.classList.toggle('is-on', i < answered));
+    if (sheetEl) sheetEl.classList.toggle('is-complete', answered === 6);
 
     const enc = encodeURIComponent(prompt);
     if (gptLink) gptLink.href = prompt ? `https://chatgpt.com/?q=${enc}` : 'https://chatgpt.com/';
     if (claudeLink) claudeLink.href = prompt ? `https://claude.ai/new?q=${enc}` : 'https://claude.ai/new';
+    if (viewCardLink) viewCardLink.href = cardHref(answers);
     for (const btn of [copyBtn, saveBtn]) {
       if (btn) btn.setAttribute('aria-disabled', prompt ? 'false' : 'true');
     }
@@ -149,7 +169,7 @@ function init() {
   /* ---- 이벤트 ---- */
 
   form.addEventListener('change', () => {
-    if (saveBtn) saveBtn.textContent = '내 면접표 저장';
+    if (saveBtn) saveBtn.textContent = '내 스무고개 저장';
     render();
   });
 
@@ -185,6 +205,25 @@ function init() {
     });
   }
 
+  if (shareCardBtn) {
+    shareCardBtn.addEventListener('click', async () => {
+      const answers = readAnswers();
+      const url = `${location.origin}${cardHref(answers)}`;
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(url);
+        ok = true;
+      } catch {
+        ok = false;
+      }
+      const before = shareCardBtn.textContent;
+      shareCardBtn.textContent = ok ? '카드 링크를 복사했어요' : '링크를 복사하지 못했어요';
+      setTimeout(() => {
+        shareCardBtn.textContent = before;
+      }, 2400);
+    });
+  }
+
   if (saveBtn) {
     saveBtn.addEventListener('click', () => {
       const answers = readAnswers();
@@ -204,8 +243,21 @@ function init() {
       } catch {
         /* 무시 */
       }
-      if (saveBtn) saveBtn.textContent = '내 면접표 저장';
+      if (saveBtn) saveBtn.textContent = '내 스무고개 저장';
       render({ persist: false });
+    });
+  }
+
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    btn.addEventListener('click', () => {
+      const preset = presets[Number(btn.getAttribute('data-preset'))];
+      if (!preset) return;
+      applyAnswers(preset.answers);
+      if (saveBtn) saveBtn.textContent = '내 스무고개 저장';
+      render();
+      sheetEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      btn.classList.add('is-used');
+      setTimeout(() => btn.classList.remove('is-used'), 900);
     });
   }
 

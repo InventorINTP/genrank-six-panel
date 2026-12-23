@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * AI 면접표 — 로컬 / 일반 Node 호스트용 서버 (의존성 0개, Node 18+)
+ * AI 스무고개 — 로컬 / 일반 Node 호스트용 서버 (의존성 0개, Node 18+)
  *
  *   node server.mjs
  *
  * 역할
  *  - public/ 정적 파일 제공
- *  - `/`, `/q/<slug>`, `/ai/<slug>`, `/c/<key>` 페이지를 lib/pages.mjs의 handlePageRequest로 서버 렌더
+ *  - `/`, `/card`, `/q/<slug>`, `/ai/<slug>`, `/c/<key>` 페이지를 lib/pages.mjs의 handlePageRequest로 서버 렌더
  *  - /api/* 요청을 lib/genrank.mjs의 handleApiRequest로 넘김 (GenRank.com API 키는 서버에만)
  *
  * 환경변수 (.env 파일도 읽습니다)
@@ -187,7 +187,7 @@ const server = http.createServer(async (req, res) => {
       await handleApi(req, res, url);
       return;
     }
-    if (url.pathname === '/' || /^\/(q|ai|c)\//.test(url.pathname)) {
+    if (url.pathname === '/' || url.pathname === '/card' || /^\/(q|ai|c)\//.test(url.pathname)) {
       await handlePage(req, res, url);
       return;
     }
@@ -201,8 +201,8 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   const live = Boolean(process.env.GENRANK_API_KEY) && String(process.env.DEMO_MODE || '').toLowerCase() !== '1' && String(process.env.DEMO_MODE || '').toLowerCase() !== 'true';
-  console.log(`[ai-interview] http://localhost:${PORT} 에서 실행 중 (${live ? 'LIVE: GenRank.com API 연결' : 'DEMO: API 키 없음 — 공개 스냅샷 미리보기'})`);
-  if (!live && process.env.GENRANK_API_KEY) console.log('[ai-interview] DEMO_MODE가 켜져 있어 스냅샷으로 동작합니다.');
+  console.log(`[ai-twenty-questions] http://localhost:${PORT} 에서 실행 중 (${live ? 'LIVE: GenRank.com API 연결' : 'DEMO: API 키 없음 — 공개 스냅샷 미리보기'})`);
+  if (!live && process.env.GENRANK_API_KEY) console.log('[ai-twenty-questions] DEMO_MODE가 켜져 있어 스냅샷으로 동작합니다.');
 });
 
 for (const sig of ['SIGINT', 'SIGTERM']) {

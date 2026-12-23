@@ -1,8 +1,8 @@
 {
   "name": "genrank-six-panel",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "private": true,
-  "description": "AI 면접표 — 화장품 추천을 받기 전에, AI가 되묻는 것부터 답해 두는 면접표. GenRank.com API v2의 AI 답변 원문으로 만듭니다.",
+  "description": "AI 스무고개 — 화장품 추천 전, AI가 먼저 묻는 질문부터 답해 둡니다. GenRank.com API v2의 AI 답변 원문으로 만듭니다.",
   "type": "module",
   "engines": {
     "node": ">=18"

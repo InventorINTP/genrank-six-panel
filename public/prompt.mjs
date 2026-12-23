@@ -1,5 +1,5 @@
 /**
- * 면접표 답변 → AI에게 그대로 붙여넣을 "완성된 질문" (브라우저·서버 공용, 의존성 없음)
+ * 스무고개 답변 → AI에게 그대로 붙여넣을 "완성된 질문" (브라우저·서버 공용, 의존성 없음)
  *
  * answers: { questionText, skinType, concerns[], budget, products[], uses[] }
  * 아무것도 고르지 않았으면 ''.

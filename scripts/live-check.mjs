@@ -53,7 +53,7 @@ try {
   if (sample) log('예시 문장', `${sample.name}: ${sample.askText}`);
 
   log('마지막 한도', JSON.stringify(client.lastQuota));
-  console.log('OK — 라이브 GenRank.com API v2 응답으로 면접표 분석이 만들어졌습니다.');
+  console.log('OK — 라이브 GenRank.com API v2 응답으로 스무고개 분석이 만들어졌습니다.');
 } catch (err) {
   console.error('실패:', err?.name, err?.code || '', err?.message || err);
   process.exit(1);
