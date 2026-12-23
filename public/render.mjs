@@ -263,9 +263,9 @@ function renderWeeklyBlock({ summary, previous = null, now = new Date() }) {
     const oldRate = prevSummary.totals.rate;
     prevLine = `지난 판(${esc(weekLabel(prevWeek))}) 1위 <strong>${esc(oldFirst.label)} ${oldFirst.count}회</strong> → ${same ? '이번 판도 1위 <strong>같음</strong>' : `이번 판 1위 <strong>${esc(newFirst ? newFirst.label : '')}</strong>로 바뀜`}${esc(diffText)} <span class="muted">· 전체 되묻기 ${pct(oldRate)} → ${pct(t.rate)}</span>`;
   } else if (prevWeek) {
-    prevLine = `지난 판(${esc(weekLabel(prevWeek))}) 기록을 불러오지 못해 이번 판만 보여드립니다. 다음 판부터 비교합니다.`;
+    prevLine = `지난 판(${esc(weekLabel(prevWeek))}) 기록을 아직 불러오지 못했습니다 — 이번 판만 보여드리고 다음 판에 다시 비교합니다.`;
   } else {
-    prevLine = `이번 판이 첫 기록입니다 — 다음 판(${esc(next?.label || '')})부터 <strong>1위가 바뀌었는지</strong> 여기서 바로 보여드립니다.`;
+    prevLine = `지난 판 기록이 없어 이번 판부터 비교를 시작합니다 — 다음 판(${esc(next?.label || '')})에 <strong>1위가 바뀌었는지</strong> 여기서 바로 보여드립니다.`;
   }
 
   const nextLine = next

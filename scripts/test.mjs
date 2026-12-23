@@ -721,7 +721,7 @@ await test('홈: 이번 주 스무고개 판 — 1위 · 지난 판 대비 · �
   assert.ok(html.includes('이번 주 스무고개 판'));
   assert.ok(html.includes('이번 주 1위'));
   assert.ok(html.includes('지난 판 대비'));
-  assert.ok(html.includes('이번 판이 첫 기록입니다'));
+  assert.ok(html.includes('지난 판 기록이 없어 이번 판부터 비교를 시작합니다'));
   assert.ok(html.includes('다음 판'));
   assert.ok(html.includes('2026-12-27(일) 00:00 KST'));
   assert.ok(html.includes('새 질문이 측정되면 다음 판에 자동으로 더해집니다'));
@@ -905,7 +905,7 @@ await test('라이브: 지난 판 비교 — /runs?weeks=4 로 직전 주를 찾
     assert.ok(html.includes('지난 판(2026-12-13(일)) 1위'));
     assert.ok(html.includes('이번 판도 1위'));
     assert.ok(html.includes('전체 되묻기 100% → 58.3%'));
-    assert.equal(html.includes('이번 판이 첫 기록입니다'), false);
+    assert.equal(html.includes('지난 판 기록이 없어'), false);
 
     const qHtml = await (await handlePageRequest(req('/q/beauty-skincare-best-general-4'), liveEnv)).text();
     assert.ok(qHtml.includes('지난 판(2026-12-13(일))에는 6곳 중'));
