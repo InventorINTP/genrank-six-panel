@@ -22,6 +22,7 @@ import {
   PRESETS,
   headlineHook,
   topTopicGap,
+  buildPrompt,
 } from '../lib/interview.mjs';
 
 export const SITE_NAME = 'AI 스무고개';
@@ -168,8 +169,10 @@ function hintText(question, field) {
   return c > 0 ? `이 질문에 AI 6곳 중 ${c}곳이 물었어요` : '이 질문에서는 아무도 묻지 않았어요';
 }
 
-function renderSheetForm({ questions, defaultSlug }) {
-  const defaultQ = questions.find((q) => q.slug === defaultSlug) || questions[0];
+function renderSheetForm({ questions, defaultSlug, initialAnswers = null }) {
+  const init = initialAnswers || {};
+  const initialSlug = init.questionSlug || defaultSlug;
+  const defaultQ = questions.find((q) => q.slug === initialSlug) || questions.find((q) => q.slug === defaultSlug) || questions[0];
   const qOpts = questions
     .map((q) => {
       const id = `q-${q.slug}`;
@@ -179,10 +182,12 @@ function renderSheetForm({ questions, defaultSlug }) {
 
   const fields = SHEET_FIELDS.map((f, i) => {
     const type = f.style === 'multi' ? 'checkbox' : 'radio';
+    const isChecked = (option) =>
+      f.style === 'multi' ? Array.isArray(init[f.key]) && init[f.key].includes(option.value) : init[f.key] === option.value;
     const opts = f.options
       .map((o, j) => {
         const id = `f-${f.key}-${j}`;
-        return `<label class="opt" for="${esc(id)}"><input type="${type}" id="${esc(id)}" name="${esc(f.key)}" value="${esc(o.value)}" data-field="${esc(f.key)}" /><span>${esc(o.label)}</span></label>`;
+        return `<label class="opt" for="${esc(id)}"><input type="${type}" id="${esc(id)}" name="${esc(f.key)}" value="${esc(o.value)}" data-field="${esc(f.key)}"${isChecked(o) ? ' checked' : ''} /><span>${esc(o.label)}</span></label>`;
       })
       .join('\n        ');
     const note = f.style === 'multi' ? `여러 개 (최대 ${f.max}개)` : '하나만';
@@ -298,6 +303,14 @@ export function renderHomePage({ origin, summary, questions, now = new Date(), n
   const hook = headlineHook(summary);
   const defaultQ = summary.questions.find((q) => q.slug === defaultSlug) || summary.questions[0];
   const next = nextEditionInfo(week, now);
+  // 첫 화면 기본값: 첫 번째 프리셋(올리브영 가기 전 · 민감성·홍조)으로 6칸을 채워 둔 예시 카드
+  const examplePreset = PRESETS[0] || null;
+  const exampleRaw = examplePreset?.answers || null;
+  const exampleQuestion = exampleRaw ? questions.find((q) => q.slug === exampleRaw.questionSlug) || null : null;
+  const exampleAnswers = exampleRaw ? { ...exampleRaw, questionText: exampleQuestion?.text || defaultQ?.text || '' } : null;
+  const examplePrompt = exampleAnswers ? buildPrompt(exampleAnswers) : '';
+  const exampleFilled = exampleAnswers ? countAnswered(exampleAnswers) : 0;
+  const exampleQ = summary.questions.find((q) => q.slug === exampleQuestion?.slug) || defaultQ;
 
   const questionSourceSlug = (q) => q.slug;
   const modelSourceSlug = (m) => summary.sampleQuotes?.[m.modelId]?.slug || m.followed?.[0] || m.notFollowed?.[0] || GALLERY[0].slug;
@@ -366,19 +379,22 @@ export function renderHomePage({ origin, summary, questions, now = new Date(), n
     </section>
     ${noticeHtml(notice)}
 
-    <section class="sheet" id="sheet" aria-labelledby="sheetTitle">
+    <section class="sheet${exampleFilled === 6 ? ' is-complete' : ''}" id="sheet" aria-labelledby="sheetTitle">
       <div class="sheet-top">
         <div class="sheet-top-main">
           <p class="sheet-title" id="sheetTitle">AI 스무고개 카드 <span class="sheet-en">20 QUESTIONS</span></p>
           <p class="sheet-meta">면접관: AI 6곳 · 측정 주 ${esc(weekLabel(week))}</p>
         </div>
         <p class="sheet-progress" aria-live="polite">
-          <span class="ticks" aria-hidden="true">${ticksHtml(1)}</span>
-          <span class="progress-text" id="sheetProgress">1 / 6칸</span>
+          <span class="ticks" aria-hidden="true">${ticksHtml(exampleFilled)}</span>
+          <span class="progress-text" id="sheetProgress">${exampleFilled} / 6칸</span>
         </p>
         <span class="sheet-stamp" aria-hidden="true">스무고개 완성</span>
       </div>
-      ${renderSheetForm({ questions, defaultSlug: defaultQ?.slug || defaultSlug })}
+      ${exampleFilled
+        ? `<p class="sheet-example" id="sheetExampleNote"><strong>예시 카드</strong> — 처음 열면 「${esc(examplePreset.when)} · ${esc(examplePreset.who)}」로 6칸이 채워져 있어요. 칸을 바꾸면 바로 내 질문으로 바뀝니다.</p>`
+        : ''}
+      ${renderSheetForm({ questions, defaultSlug: defaultQ?.slug || defaultSlug, initialAnswers: exampleAnswers })}
       <div class="sheet-actions">
         <button type="button" class="btn btn-primary" id="copyPrompt">완성된 질문 복사</button>
         <a class="btn" id="openChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT에서 열기</a>
@@ -390,9 +406,9 @@ export function renderHomePage({ origin, summary, questions, now = new Date(), n
       </div>
       <p class="sheet-share-note">고른 6칸은 이 브라우저에 저장되고, <strong>내 스무고개 카드</strong> 주소로도 저장·공유할 수 있어요.</p>
       <section class="prompt" aria-live="polite">
-        <p class="prompt-label">완성된 질문 <span class="prompt-count" id="promptCount"></span></p>
-        <pre class="prompt-out is-empty" id="promptOut">아직 고른 칸이 없어요. 위 스무고개 카드에서 칸을 고르면 AI에게 그대로 붙여넣을 질문이 여기에 나옵니다.</pre>
-        <p class="prompt-note" id="promptNote">복사한 뒤 ChatGPT·Claude·Gemini 중 아무 곳에나 붙여넣으세요. <a id="promptNoteLink" href="/q/${encodeURIComponent(defaultQ.slug)}">이 질문에 AI 6곳 중 ${defaultQ.followUpCount}곳이 되물은 것 보기 →</a></p>
+        <p class="prompt-label">완성된 질문 <span class="prompt-count" id="promptCount">${examplePrompt ? `${exampleFilled} / 6칸 · ${examplePrompt.length}자` : ''}</span></p>
+        <pre class="prompt-out${examplePrompt ? '' : ' is-empty'}" id="promptOut" data-empty-text="아직 고른 칸이 없어요. 위 스무고개 카드에서 칸을 고르면 AI에게 그대로 붙여넣을 질문이 여기에 나옵니다.">${examplePrompt ? esc(examplePrompt) : '아직 고른 칸이 없어요. 위 스무고개 카드에서 칸을 고르면 AI에게 그대로 붙여넣을 질문이 여기에 나옵니다.'}</pre>
+        <p class="prompt-note" id="promptNote">복사한 뒤 ChatGPT·Claude·Gemini 중 아무 곳에나 붙여넣으세요. <a id="promptNoteLink" href="/q/${encodeURIComponent(exampleQ.slug)}">이 질문에 AI 6곳 중 ${exampleQ.followUpCount}곳이 되물은 것 보기 →</a></p>
       </section>
     </section>
 

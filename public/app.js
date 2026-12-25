@@ -36,8 +36,14 @@ function init() {
   const progressEl = document.getElementById('sheetProgress');
   const sheetEl = document.getElementById('sheet');
   const ticks = [...document.querySelectorAll('#sheet .tick')];
-  const EMPTY_TEXT = out ? out.textContent : '';
+  const exampleNote = document.getElementById('sheetExampleNote');
+  const EMPTY_TEXT =
+    out?.dataset.emptyText ||
+    '아직 고른 칸이 없어요. 위 스무고개 카드에서 칸을 고르면 AI에게 그대로 붙여넣을 질문이 여기에 나옵니다.';
   const STORAGE_KEY = 'ai-interview-sheet-v1';
+  const hideExampleNote = () => {
+    if (exampleNote) exampleNote.hidden = true;
+  };
   const multi = Array.isArray(data.multi) ? data.multi : [];
   const presets = Array.isArray(data.presets) ? data.presets : [];
 
@@ -169,6 +175,7 @@ function init() {
   /* ---- 이벤트 ---- */
 
   form.addEventListener('change', () => {
+    hideExampleNote();
     if (saveBtn) saveBtn.textContent = '내 스무고개 저장';
     render();
   });
@@ -235,6 +242,7 @@ function init() {
 
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
+      hideExampleNote();
       for (const el of form.querySelectorAll('input')) el.checked = false;
       const first = form.querySelector(`input[name="questionSlug"][value="${cssEscape(data.defaultSlug || data.questions[0]?.slug || '')}"]`);
       if (first) first.checked = true;
@@ -252,6 +260,8 @@ function init() {
     btn.addEventListener('click', () => {
       const preset = presets[Number(btn.getAttribute('data-preset'))];
       if (!preset) return;
+      hideExampleNote();
+      for (const el of form.querySelectorAll('input')) el.checked = false;
       applyAnswers(preset.answers);
       if (saveBtn) saveBtn.textContent = '내 스무고개 저장';
       render();
@@ -269,7 +279,13 @@ function init() {
     const el = form.querySelector(`input[name="questionSlug"][value="${cssEscape(qParam)}"]`);
     if (el) el.checked = true;
   } else {
-    applyAnswers(restoreDraft());
+    const draft = restoreDraft();
+    if (draft) {
+      // 저장된 답이 있으면 서버가 채워 둔 예시 선택을 지우고 저장값만 복원한다.
+      hideExampleNote();
+      for (const el of form.querySelectorAll('input')) el.checked = false;
+      applyAnswers(draft);
+    }
   }
   render({ persist: false });
 }

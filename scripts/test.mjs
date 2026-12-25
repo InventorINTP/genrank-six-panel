@@ -667,7 +667,7 @@ await test('스냅샷에는 브랜드 순위·언급 수가 없다 (되묻기 �
 
 
 /* ------------------------------------------------------------------ */
-console.log('\n[9] v4.1 「AI 스무고개」 — 훅 · 프리셋 · 원본 링크 · 카드 · 주간 변화');
+console.log('\n[9] v4.1~v4.2 「AI 스무고개」 — 훅 · 프리셋 · 원본 링크 · 카드 · 주간 변화 · 첫 화면 예시');
 /* ------------------------------------------------------------------ */
 
 await test('한 줄 훅: Claude는 8번 다 되물었고, 네이버 AI 브리핑은 0번 되물었습니다', () => {
@@ -713,6 +713,24 @@ await test('홈: 프리셋 버튼 3개 · 진행 체크칸 6개 · 카드 링크
   assert.ok(html.includes('id="viewCard"'));
   assert.ok(html.includes('class="sheet-stamp"'));
   assert.ok(html.includes('field-check'));
+});
+
+await test('홈 v4.2: 첫 화면부터 예시 스무고개가 6 / 6칸 · 완성 질문으로 열린다', async () => {
+  const html = await (await handlePageRequest(req('/'), demoEnv)).text();
+  assert.ok(html.includes('id="sheetExampleNote"'));
+  assert.ok(html.includes('예시 카드'));
+  assert.ok(html.includes('class="sheet is-complete" id="sheet"'));
+  assert.ok(html.includes('>6 / 6칸</span>'));
+  assert.ok(html.includes('value="민감성" data-field="skinType" checked'));
+  assert.ok(html.includes('value="홍조" data-field="concerns" checked'));
+  assert.ok(html.includes('value="세럼·앰플" data-field="products" checked'));
+  assert.ok(html.includes('<pre class="prompt-out" id="promptOut" data-empty-text='));
+  assert.ok(html.includes('저는 민감성 피부이고, 홍조와 속건조가 고민이에요.'));
+  assert.ok(html.includes('예산은 3~5만 원대면 좋겠어요.'));
+  assert.ok(html.includes('찾는 제품은 세럼·앰플과 크림이에요.'));
+  assert.ok(html.includes('민감성 피부에 좋은 스킨케어 제품은?'));
+  assert.equal(html.includes('<pre class="prompt-out is-empty"'), false);
+  assert.ok(html.includes('id="promptNoteLink" href="/q/skincare-products-sensitive-skin-ko"'));
 });
 
 await test('홈: 이번 주 스무고개 판 — 1위 · 지난 판 대비 · 다음 판 · GenRank.com 원본 카테고리', async () => {
@@ -941,12 +959,18 @@ await test('디자인: 스무고개 카드 체크칸 스타일 · 그라데이�
   }
 });
 
-await test('README: AI 스무고개 · 화면 갤러리(docs/screenshots) · 내 스무고개 카드 안내', () => {
+await test('README v4.2: 8KB 이하 · 최상단 30줄에 요약·라이브·실행·API·테스트·UI 구조', () => {
   const readme = readFileSync(path.join(root, 'README.md'), 'utf8');
+  const bytes = Buffer.byteLength(readme, 'utf8');
+  assert.ok(bytes <= 8 * 1024, `README ${bytes} bytes > 8KB`);
   assert.ok(readme.includes('AI 스무고개'));
   assert.ok(readme.includes('docs/screenshots/'));
   assert.ok(readme.includes('/card'));
   assert.ok(readme.includes('GenRank.com 원본'));
+  const top = readme.split('\n').slice(0, 30).join('\n');
+  for (const needle of ['https://genrank-six-panel.pages.dev', 'node server.mjs', 'node scripts/test.mjs', '/api/status', '/questions/{slug}/results', 'UI 구조', '첫 화면 기본값']) {
+    assert.ok(top.includes(needle), `README top 30 lines missing: ${needle}`);
+  }
 });
 
 await test('docs/screenshots: 모바일(390)·데스크톱(1280) 실제 스크린샷이 커밋되어 있다', () => {
